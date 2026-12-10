@@ -6,25 +6,28 @@ import { RoomEnvironment } from './vendor/three/RoomEnvironment.js';
 
 export function start(box, onReady, onFail) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+  renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
   box.append(renderer.domElement);
-  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x050307);
-  const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .14;
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x0b090e);
+  const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .34;
   const cam = new THREE.PerspectiveCamera(42, 1, .05, 60); cam.position.set(-2.4, 1.6, 3.9);
   const ctl = new OrbitControls(cam, renderer.domElement); ctl.target.set(-.6, 1.0, 0); ctl.enableDamping = true; ctl.dampingFactor = .08;
   ctl.minDistance = 1.2; ctl.maxDistance = 5; ctl.minAzimuthAngle = -.55; ctl.maxAzimuthAngle = 2.0; ctl.maxPolarAngle = Math.PI * .495; ctl.enablePan = false; ctl.autoRotate = true; ctl.autoRotateSpeed = .5;
   renderer.domElement.addEventListener('pointerdown', () => { ctl.autoRotate = false; }, { passive: true });
   // 조명: 어두운 전시장 + 천장 스팟 + 바닥으로 새는 전구색 LED
-  scene.add(new THREE.HemisphereLight(0xfff4e6, 0x1a1410, .1));
+  scene.add(new THREE.HemisphereLight(0xfff4e6, 0x2a231d, .42));   // 어둠이 뭉치지 않게 전체를 받쳐 주는 빛
   const sp = (x, y, z, i, tx, tz) => { const l = new THREE.SpotLight(0xfff1dd, i, 12, .7, .7, 1.6); l.position.set(x, y, z); l.target.position.set(tx, 0, tz); scene.add(l, l.target); };
-  sp(-2.2, 3.0, 1.6, 11, -1.8, .3); sp(1.6, 3.0, -.2, 7, .6, -.2); sp(-1.6, 3.0, -1.2, 6, -1.6, -2.2);
-  const glow = (x, z, i, d) => { const l = new THREE.PointLight(0xffe2b0, i, d, 1.7); l.position.set(x, .09, z); scene.add(l); };
+  sp(-2.2, 3.0, 1.6, 9, -1.8, .3); sp(1.6, 3.0, -.2, 7, .6, -.2); sp(-1.6, 3.0, -1.2, 6, -1.6, -2.2); sp(.4, 3.0, 2.6, 5, 0, .4);
+  const leaks = [], glow = (x, z, i, d) => { const l = new THREE.PointLight(0xffe2b0, i, d, 1.7); l.position.set(x, .09, z); scene.add(l); leaks.push(l); };
   glow(0, 0, 3.4, 2.4); glow(-1.85, 0, 2.6, 2.6); glow(-1.25, 0, 2.2, 2.4);
-  const inner = new THREE.PointLight(0xffffff, 2.4, 2.2, 1.6); inner.position.set(.1, 1.9, -.1); scene.add(inner);
+  const inner = new THREE.PointLight(0xffffff, 2.4, 2.2, 1.6); inner.position.set(.1, 1.9, -.1); scene.add(inner); leaks.push(inner);
+  // 안에서 새어 나오는 빛(바닥 전구색·기둥 안 흰빛·빛 틈)을 켜고 끔
+  const LEAK = /^(LED_|빛틈_|타공_)/, lmats = []; let leakOn = true;
+  function leak(on) { leakOn = on; for (const l of leaks) { if (l.userData.i == null) l.userData.i = l.intensity; l.intensity = on ? l.userData.i : 0; } for (const m of lmats) m.emissiveIntensity = on ? m.userData.ei : 0; }
 
   new GLTFLoader().load('assets/model/hwansang_install.gltf.json', g => {
-    g.scene.traverse(o => { if (o.isMesh && o.material && o.material.map) { o.material.map.anisotropy = 8; } });
-    scene.add(g.scene); if (onReady) onReady();
+    g.scene.traverse(o => { if (!o.isMesh || !o.material) return; if (o.material.map) o.material.map.anisotropy = 8; const m = o.material; if (LEAK.test(m.name) && lmats.indexOf(m) < 0) { m.userData.ei = m.emissiveIntensity; lmats.push(m); } });
+    scene.add(g.scene); leak(leakOn); if (onReady) onReady();
   }, undefined, e => { if (onFail) onFail(e); });
 
   const views = { all: [[-2.4, 1.6, 3.9], [-.6, 1.0, 0]], film: [[.3, 1.7, 3.2], [.05, 1.5, .5]], face: [[-3.4, 1.7, .7], [-.5, 1.35, 0]], door: [[2.7, 1.45, -1.3], [0, 1.2, 0]], enter: [[-1.3, 1.25, 4.95], [-.3, 1.15, 0]], table: [[-3.1, 2.1, 2.5], [-1.1, 1.0, 0]] };
@@ -44,5 +47,5 @@ export function start(box, onReady, onFail) {
     if (marks.length) { const w = box.clientWidth, h = box.clientHeight; for (const m of marks) { pv.copy(m.p).project(cam); const ok = pv.z < 1; m.el.style.visibility = ok ? '' : 'hidden'; if (ok) m.el.style.transform = `translate(${((pv.x + 1) / 2 * w).toFixed(1)}px,${((1 - pv.y) / 2 * h).toFixed(1)}px)`; } } requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
-  return { go, jump, mark };
+  return { go, jump, mark, leak };
 }
