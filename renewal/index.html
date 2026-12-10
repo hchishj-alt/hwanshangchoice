@@ -915,7 +915,8 @@ function updateFomo() {
 /* ---------- FOPO: 내 선택은 밀려나고 추천은 커짐 ---------- */
 const cMine = $('#cMine'), cRec = $('#cRec'), cRecS = $('#cRecS'), say = $('#fopoSay'); let dodge = 0, lean = 0, picks = 0;
 function updateFopo() {   // lean 0 = 둘이 똑같음, 1 = 오른쪽만 남음. 스크롤이 아니라 고른 횟수로 올라감
-  const m = innerWidth < 700, k = lean;
+  const fr = $('#fopo').getBoundingClientRect(), sp = clamp(-fr.top / Math.max(1, fr.height - innerHeight));   // 아무것도 안 골라도 내릴수록 오른쪽이 두드러짐(최대 0.8)
+  const m = innerWidth < 700, k = Math.max(lean, clamp((sp - .25) / .6) * .8);
   cMine.style.transform = `translate(${-k * (m ? 8 : 40) + dodge}px,${k * 14}px) scale(${lerp(1, m ? .8 : .66, k)})`;
   cMine.style.opacity = lerp(1, .38, k);
   cRec.style.transform = `scale(${lerp(1, m ? 1.06 : 1.16, k)})`;
