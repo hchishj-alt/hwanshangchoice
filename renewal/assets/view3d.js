@@ -12,7 +12,7 @@ export function start(box, onReady, onFail) {
   const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .2;
   const cam = new THREE.PerspectiveCamera(42, 1, .05, 60); cam.position.set(-2.4, 1.6, 3.9);
   const ctl = new OrbitControls(cam, renderer.domElement); ctl.target.set(-.6, 1.0, 0); ctl.enableDamping = true; ctl.dampingFactor = .08;
-  ctl.minDistance = 1.2; ctl.maxDistance = 5; ctl.minAzimuthAngle = -.55; ctl.maxAzimuthAngle = 2.0; ctl.maxPolarAngle = Math.PI * .495; ctl.enablePan = false; ctl.autoRotate = true; ctl.autoRotateSpeed = .5;
+  ctl.minDistance = 1.2; ctl.maxDistance = 5; ctl.maxPolarAngle = Math.PI * .495; ctl.enablePan = false; ctl.autoRotate = true; ctl.autoRotateSpeed = .5;
   renderer.domElement.addEventListener('pointerdown', () => { ctl.autoRotate = false; }, { passive: true });
   // 조명: 어두운 전시장 + 천장 스팟 + 바닥으로 새는 전구색 LED
   scene.add(new THREE.HemisphereLight(0xfff4e6, 0xd8d4cc, .3));   // 어둠이 뭉치지 않게 전체를 받쳐 주는 빛
@@ -40,6 +40,14 @@ export function start(box, onReady, onFail) {
   const leaks = { table: [], door: [] }, glow = (x, z, i, d) => { const l = new THREE.PointLight(0xffe2b0, i, d, 1.7); l.position.set(x, .09, z); l.userData.i = i; scene.add(l); leaks[x < -.6 ? 'table' : 'door'].push(l); };
   glow(0, 0, 6, 3.2); glow(-1.85, 0, 4.6, 3.2); glow(-1.25, 0, 4, 3);
   const inner = new THREE.PointLight(0xffffff, 2.4, 2.2, 1.6); inner.position.set(.1, 1.9, -.1); inner.userData.i = 2.4; scene.add(inner); leaks.door.push(inner);
+  // 당구대 네 면 아래로 은은하게 번지는 빛 + 바닥에 깔리는 빛 웅덩이(더하기 섞기라 바닥이 타지 않음)
+  const pool = (col, x, z, w, d, op) => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), gr = g.createRadialGradient(128, 128, 0, 128, 128, 128); gr.addColorStop(0, col); gr.addColorStop(.45, col.replace(/[\d.]+\)$/, '.28)')); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); m.rotation.x = -Math.PI / 2; m.position.set(x, .006, z); m.renderOrder = 2; scene.add(m); return m; };
+  const pools = { table: [pool('rgba(255,214,160,.9)', -1.55, 0, 3.7, 2.9, .62)], door: [pool('rgba(255,214,160,.9)', 0, 0, 2.3, 2.3, .5)] };
+  // 화면에서 나오는 빛: 아트필름 화면은 푸른빛으로 앞바닥을, 얼굴 화면은 옅은 보랏빛으로 당구대 위를 비춤(항상 켜짐)
+  { const scr = (col, i, p, t, ang) => { const l = new THREE.SpotLight(col, i, 5.5, ang, 1, 1.3); l.position.set(...p); l.target.position.set(...t); scene.add(l, l.target); };
+    scr(0x8fbcff, 7, [.05, 1.74, .68], [.05, .2, 2.7], 1.05); scr(0xcdc6ff, 4.5, [-.66, 1.59, .02], [-2.1, .7, .02], .95);
+    pool('rgba(120,170,255,.9)', .05, 1.9, 2.8, 2.6, .5); }
   // 안에서 새어 나오는 빛(바닥 전구색·기둥 안 흰빛·빛 틈)을 켜고 끔
   const GROUP = { '당구대_바닥LED': 'table', '옆면_빛틈': 'table', '기둥_바닥LED': 'door', '안쪽_LED바': 'door', '타공빛_앞': 'door', '타공빛_옆': 'door' }, lmats = { table: [], door: [] }, lit = { table: true, door: true };
   // 유광 패널·거울면에 실제 전시장(바닥 빛·벽·화면)이 비치게: 방을 한 번 둘러 찍어 반사로 씀. 조명을 켜고 끌 때 다시 찍음
@@ -53,7 +61,7 @@ export function start(box, onReady, onFail) {
       for (const o of gloss) { const m = o.material; m.envMap = env.texture; m.envMapIntensity = m.name === '안쪽_거울면' ? 1.4 : 1.5; m.needsUpdate = true; }
     } catch (e) { for (const o of gloss) o.visible = true; }
   }
-  function leak(k, on) { if (!(k in lit)) return; lit[k] = on; for (const l of leaks[k]) l.intensity = on ? l.userData.i : 0; for (const m of lmats[k]) m.emissiveIntensity = on ? m.userData.ei : 0; bake(); }
+  function leak(k, on) { if (!(k in lit)) return; lit[k] = on; for (const l of leaks[k]) l.intensity = on ? l.userData.i : 0; for (const m of pools[k]) m.visible = on; for (const m of lmats[k]) m.emissiveIntensity = on ? m.userData.ei : 0; bake(); }
 
   new GLTFLoader().load('assets/model/hwansang_install.gltf.json', g => {
     g.scene.traverse(o => { if (!o.isMesh || !o.material) return; if (ROOM.test(o.material.name)) { o.visible = false; return; } if (o.material.map) o.material.map.anisotropy = 8; let k = null, n = o; while (n && !k) { k = GROUP[n.name]; n = n.parent; } if (k) { const ei = o.material.emissiveIntensity; o.material = o.material.clone(); o.material.userData.ei = ei; lmats[k].push(o.material); } });
