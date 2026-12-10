@@ -246,7 +246,8 @@ main,header,footer{position:relative;z-index:1}
 .card.hot small{color:var(--acc)}
 .card s{color:var(--mut2)}
 .card mark{background:none;color:var(--acc);font-weight:650}
-.feedl{display:flex;flex-direction:column;gap:8px}
+.feedl{display:flex;flex-direction:column;gap:8px;max-height:min(44vh,330px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;padding-right:2px}
+.feedl .card{flex:none}.phone .card{overflow-wrap:anywhere}.lstep[data-step="4"] .card>span{display:block;max-height:8.5em;overflow-y:auto}
 .feedl .card{opacity:0;transform:translateY(14px) scale(.96);transition:opacity .4s,transform .5s var(--spring)}
 .feedl .card.on{opacity:1;transform:none}
 .meter{display:grid;grid-template-columns:1fr 1fr;gap:8px}
