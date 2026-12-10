@@ -6,21 +6,21 @@ import { RoomEnvironment } from './vendor/three/RoomEnvironment.js';
 
 export function start(box, onReady, onFail) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+  renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .92;
   box.append(renderer.domElement);
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0x121016);
-  const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .3;
+  const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .2;
   const cam = new THREE.PerspectiveCamera(42, 1, .05, 60); cam.position.set(-2.4, 1.6, 3.9);
   const ctl = new OrbitControls(cam, renderer.domElement); ctl.target.set(-.6, 1.0, 0); ctl.enableDamping = true; ctl.dampingFactor = .08;
   ctl.minDistance = 1.2; ctl.maxDistance = 5; ctl.minAzimuthAngle = -.55; ctl.maxAzimuthAngle = 2.0; ctl.maxPolarAngle = Math.PI * .495; ctl.enablePan = false; ctl.autoRotate = true; ctl.autoRotateSpeed = .5;
   renderer.domElement.addEventListener('pointerdown', () => { ctl.autoRotate = false; }, { passive: true });
   // 조명: 어두운 전시장 + 천장 스팟 + 바닥으로 새는 전구색 LED
-  scene.add(new THREE.HemisphereLight(0xfff4e6, 0x3a322c, .5));   // 어둠이 뭉치지 않게 전체를 받쳐 주는 빛
-  const sp = (x, y, z, i, tx, tz) => { const l = new THREE.SpotLight(0xfff1dd, i, 12, .7, .7, 1.6); l.position.set(x, y, z); l.target.position.set(tx, 0, tz); scene.add(l, l.target); };
-  sp(-2.2, 3.0, 1.6, 6, -1.8, .3); sp(1.6, 3.0, -.2, 5, .6, -.2); sp(-1.6, 3.0, -1.2, 5, -1.6, -2.2); sp(.4, 3.0, 2.6, 3, 0, .4);
-  { const d = new THREE.DirectionalLight(0xfff6ea, .55); d.position.set(-2.5, 3, 4); scene.add(d); const d2 = new THREE.DirectionalLight(0xeef0ff, .35); d2.position.set(3, 2.5, -2); scene.add(d2); }   // 검은 패널 면이 뭉치지 않게 앞·뒤에서 받쳐 주는 빛
+  scene.add(new THREE.HemisphereLight(0xfff4e6, 0x2a2420, .2));   // 어둠이 뭉치지 않게 전체를 받쳐 주는 빛
+  const sp = (x, y, z, i, tx, tz) => { const l = new THREE.SpotLight(0xffe0b8, i, 12, .7, .7, 1.6); l.position.set(x, y, z); l.target.position.set(tx, 0, tz); scene.add(l, l.target); };
+  sp(-2.2, 3.0, 1.6, 6.5, -1.8, .3); sp(1.6, 3.0, -.2, 4.5, .6, -.2); sp(-1.6, 3.0, -1.2, 6, -1.6, -2.2); sp(.4, 3.0, 2.6, 2.5, 0, .4);
+  { const d = new THREE.DirectionalLight(0xfff6ea, .22); d.position.set(-2.5, 3, 4); scene.add(d); const d2 = new THREE.DirectionalLight(0xeef0ff, .12); d2.position.set(3, 2.5, -2); scene.add(d2); }   // 검은 패널 면이 뭉치지 않게 앞·뒤에서 받쳐 주는 빛
   const leaks = { table: [], door: [] }, glow = (x, z, i, d) => { const l = new THREE.PointLight(0xffe2b0, i, d, 1.7); l.position.set(x, .09, z); l.userData.i = i; scene.add(l); leaks[x < -.6 ? 'table' : 'door'].push(l); };
-  glow(0, 0, 3.4, 2.4); glow(-1.85, 0, 2.6, 2.6); glow(-1.25, 0, 2.2, 2.4);
+  glow(0, 0, 6, 3.2); glow(-1.85, 0, 4.6, 3.2); glow(-1.25, 0, 4, 3);
   const inner = new THREE.PointLight(0xffffff, 2.4, 2.2, 1.6); inner.position.set(.1, 1.9, -.1); inner.userData.i = 2.4; scene.add(inner); leaks.door.push(inner);
   // 안에서 새어 나오는 빛(바닥 전구색·기둥 안 흰빛·빛 틈)을 켜고 끔
   const GROUP = { '당구대_바닥LED': 'table', '옆면_빛틈': 'table', '기둥_바닥LED': 'door', '안쪽_LED바': 'door', '타공빛_앞': 'door', '타공빛_옆': 'door' }, lmats = { table: [], door: [] }, lit = { table: true, door: true };
@@ -32,7 +32,7 @@ export function start(box, onReady, onFail) {
       if (!crt) { crt = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType }); ccam = new THREE.CubeCamera(.1, 30, crt); ccam.position.set(-.7, 1.05, .9); }
       for (const o of gloss) o.visible = false; ccam.update(renderer, scene); for (const o of gloss) o.visible = true;
       const old = env; env = pm.fromCubemap(crt.texture); if (old) old.dispose();
-      for (const o of gloss) { const m = o.material; m.envMap = env.texture; m.envMapIntensity = m.name === '안쪽_거울면' ? 1.4 : 2.2; m.needsUpdate = true; }
+      for (const o of gloss) { const m = o.material; m.envMap = env.texture; m.envMapIntensity = m.name === '안쪽_거울면' ? 1.4 : 1.5; m.needsUpdate = true; }
     } catch (e) { for (const o of gloss) o.visible = true; }
   }
   function leak(k, on) { if (!(k in lit)) return; lit[k] = on; for (const l of leaks[k]) l.intensity = on ? l.userData.i : 0; for (const m of lmats[k]) m.emissiveIntensity = on ? m.userData.ei : 0; bake(); }
