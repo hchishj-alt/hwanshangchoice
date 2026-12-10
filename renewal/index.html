@@ -405,10 +405,19 @@ html.v3dlock,html.v3dlock body{overflow:hidden}
 @keyframes hspB{0%{opacity:.26;transform:scale(.94) rotate(-4deg)}45%{opacity:.6}100%{opacity:.4;transform:scale(1.09) rotate(7deg)}}
 @media(prefers-reduced-motion:reduce){#ktitle>span,#ktitle b,.hero .hsp{animation:none}}
 .hero h1 span{display:inline-block;will-change:transform}
-#mdot{position:fixed;left:0;top:0;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#f6f1f4;box-shadow:0 0 14px 3px rgba(255,255,255,.5),0 0 60px 18px rgba(255,255,255,.12);pointer-events:none;z-index:6;opacity:0;will-change:transform,opacity}
+#mdot,.ldot{position:fixed;left:0;top:0;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#f6f1f4;box-shadow:0 0 14px 3px rgba(255,255,255,.5),0 0 60px 18px rgba(255,255,255,.12);pointer-events:none;z-index:6;opacity:0;will-change:transform,opacity}
 .mpx{position:fixed;left:0;top:0;pointer-events:none;z-index:6;background:#f6f1f4}
 .manifesto.lit p span{color:transparent;-webkit-background-clip:text;background-clip:text;background-image:radial-gradient(circle at var(--lx,50%) var(--ly,-40px),#fff 0,rgba(255,255,255,.92) 5em,rgba(255,255,255,.34) 9em,rgba(255,255,255,.1) 14em)}
-@media(max-width:560px){#mdot{width:11px;height:11px;margin:-5.5px 0 0 -5.5px}}
+@media(max-width:560px){#mdot,.ldot{width:11px;height:11px;margin:-5.5px 0 0 -5.5px}}
+/* 알고리즘랩 앞: 오류창처럼 '!'가 잠깐 뜨고 제목이 나타남 */
+.laberr{position:fixed;left:50%;top:50%;z-index:7;width:132px;height:92px;margin:-46px 0 0 -66px;border:1px solid rgba(243,238,245,.7);background:rgba(8,5,11,.92);display:grid;place-items:center;pointer-events:none;opacity:0;transform:scale(.86);box-shadow:5px 5px 0 rgba(255,98,207,.35)}
+.laberr i{position:absolute;left:0;right:0;top:0;height:14px;border-bottom:1px solid rgba(243,238,245,.7);background:linear-gradient(90deg,rgba(243,238,245,.7) 0 8px,transparent 8px) no-repeat 6px 5px/8px 3px}
+.laberr b{font:700 38px/1 var(--mono);color:var(--pink);margin-top:12px}
+.laberr.on{animation:lerr 1.05s var(--ease) forwards}
+@keyframes lerr{0%{opacity:0;transform:scale(.86)}12%{opacity:1;transform:scale(1.04)}20%,78%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1,.04)}}
+.lab.wait .wrap>.eyebrow,.lab.wait .wrap>h2{opacity:0!important;transition:none!important}
+.lab.enter .wrap>h2{animation:labin .55s steps(9,end) both}
+@keyframes labin{from{clip-path:inset(0 100% 0 0);letter-spacing:.06em}to{clip-path:inset(0 0 0 0)}}
 /* 줄나눔: 한 글자만 떨어지지 않게 */
 h1,h2,h3,.manifesto p span{text-wrap:balance}
 p,li,figcaption,dd{text-wrap:pretty}
@@ -467,7 +476,7 @@ p,li,figcaption,dd{text-wrap:pretty}
 <body>
 <div id="water" aria-hidden="true"></div>
 <div class="bar" id="bar"></div>
-<div id="mdot" aria-hidden="true"></div>
+<div id="mdot" aria-hidden="true"></div><div id="jdot" class="ldot" aria-hidden="true"></div><div class="laberr" id="labErr" aria-hidden="true"><i></i><b>!</b></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="liq" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feTurbulence id="liqT" type="fractalNoise" baseFrequency="0.006 0.013" numOctaves="2" seed="4" result="n"/><feDisplacementMap id="liqD" in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 
 
@@ -1478,9 +1487,10 @@ document.addEventListener('error', e => { const t = e.target; if (t && t.tagName
   sec.classList.add('lit');
   const rg = document.createRange(), box = s => { rg.selectNodeContents(s); const r = rg.getBoundingClientRect(); return r.width ? r : s.getBoundingClientRect(); }; // 글자가 실제로 차지한 자리
   let x = innerWidth / 2, y = -40, vx = 0, vy = 0, sc = 0, vs = 0, on = false, burst = false, run = false, last = 0;
-  const pop = () => {
-    for (let q = 0; q < 30; q++) {
-      const e = document.createElement('div'), s = 3 + Math.round(Math.random() * 5), an = Math.random() * 6.283, d = 40 + Math.random() * 150, g = Math.max(4, s);
+  const pop = () => window.__pop(x, y);
+  window.__pop = (x, y) => {   // 조각은 작고 촘촘하게(1.5~4px, 64개)
+    for (let q = 0; q < 64; q++) {
+      const e = document.createElement('div'), s = 1.5 + Math.round(Math.random() * 5) / 2, an = Math.random() * 6.283, d = 24 + Math.random() * 150, g = Math.max(2, s);
       e.className = 'mpx'; e.style.width = e.style.height = s + 'px'; if (q % 7 === 0) e.style.background = '#ff62cf';
       document.body.appendChild(e);
       const tx = Math.round((x + Math.cos(an) * d) / g) * g, ty = Math.round((y + Math.sin(an) * d * .8) / g) * g;
@@ -1508,6 +1518,36 @@ document.addEventListener('error', e => { const t = e.target; if (t && t.tagName
     if (run) requestAnimationFrame(frame);
   };
   new IntersectionObserver(es => { const v = es[0].isIntersecting; if (v && !run) { run = true; last = performance.now(); requestAnimationFrame(frame); } else if (!v) { run = false; dot.style.opacity = 0; on = false; sc = 0; } }, { rootMargin: '30% 0px' }).observe(sec);
+})();
+/* ---------- 알고리즘랩 앞: '!' 오류창이 잠깐 뜨고 → 제목 등장 (한 번만) ---------- */
+(() => {
+  const lab = $('#lab'), err = $('#labErr'), h = lab && $('.wrap>h2', lab); if (!h || !err || reduced) return;
+  lab.classList.add('wait');
+  const io = new IntersectionObserver(es => { if (!es[0].isIntersecting) return; io.disconnect(); err.classList.add('on');
+    setTimeout(() => { lab.classList.remove('wait'); lab.classList.add('enter'); }, 900); setTimeout(() => err.classList.remove('on'), 1200); }, { rootMargin: '0px 0px -35% 0px' });
+  io.observe(h);
+})();
+
+/* ---------- JOMO 제목 위로 빛 점이 쫀득하게 올라앉고, 더 내리면 픽셀로 터짐 ---------- */
+(() => {
+  const h = $('#jomo h2'), dot = $('#jdot'); if (!h || !dot || reduced) return;
+  const rg = document.createRange(); let x = innerWidth / 2, y = innerHeight + 40, vx = 0, vy = 0, sc = 0, vs = 0, on = false, burst = false, run = false, last = 0;
+  const frame = t => {
+    const dt = Math.min(.033, (t - last) / 1000 || .016); last = t; const vh = innerHeight;
+    rg.selectNodeContents(h); const r = rg.getBoundingClientRect(), mid = r.top + r.height / 2, past = mid < vh * .2, show = mid < vh * .82 && !past;
+    if (past && on && !burst) { burst = true; window.__pop(x, y); sc = 0; vs = 0; }
+    if (!past) burst = false;
+    if (show && !on && sc < .05) { x = r.left + r.width / 2; y = r.top + 150; vx = vy = 0; }   // 아래에서 올라옴
+    on = show;
+    const eb = $('#jomo .eyebrow'), top = eb ? Math.min(r.top, eb.getBoundingClientRect().top) : r.top, tx = r.left + r.width / 2, ty = top - 26;   // 작은 윗글에 겹치지 않게 그 위로
+    vx += ((tx - x) * 170 - vx * 13) * dt; vy += ((ty - y) * 170 - vy * 13) * dt; x += vx * dt; y += vy * dt;
+    vs += (((on ? 1 : 0) - sc) * 220 - vs * 17) * dt; sc += vs * dt; if (burst) sc = 0;
+    const st = Math.min(.9, Math.hypot(vx, vy) / 1500), ang = Math.atan2(vy, vx);
+    dot.style.opacity = clamp(sc * 1.4).toFixed(2);
+    dot.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${ang.toFixed(3)}rad) scale(${(Math.max(0, sc) * (1 + st)).toFixed(3)},${(Math.max(0, sc) * (1 - st * .45)).toFixed(3)})`;
+    if (run) requestAnimationFrame(frame);
+  };
+  new IntersectionObserver(es => { const v = es[0].isIntersecting; if (v && !run) { run = true; last = performance.now(); requestAnimationFrame(frame); } else if (!v) { run = false; dot.style.opacity = 0; on = false; sc = 0; } }, { rootMargin: '30% 0px' }).observe($('#jomo'));
 })();
 try { window.GradRecord && GradRecord.view('hwansang'); } catch (e) {}
 onScroll();
