@@ -1087,6 +1087,51 @@ $('#mkTabs').addEventListener('click', e => {
     urgency: t => hungry(t) ? ['나도 배고픈 것 같아', '이 글 보니까 갑자기 뭐 먹어야 할 것 같음', '다들 배고프다 하니까 나도 야식 생각남', '근데 지금 편의점 신상 샌드위치 품절 시작했다는 얘기 도는 중', '아 그 샌드위치 나도 방금 봤는데', '우리 동네도 없더라. 진짜 다들 찾는 건가', '갑자기 배고프다는 얘기보다 그 샌드위치 글이 더 많이 뜸', '나도 괜히 지금 편의점 가봐야 할 것 같은 기분', '결국 다들 같은 샌드위치 얘기하고 있네']
       : ['나도 일단 이 얘기 저장해둠', '지금 안 보면 나중에 무슨 얘기인지 못 따라갈 것 같음', '갑자기 이 주제 글이 확 늘었네', '근데 방금 다른 글에서 오늘 안에 확인해야 한다는 얘기 올라왔던데', '나도 그 글 봄. 그래서 지금 다들 다시 얘기하는 건가', '아 그래서 갑자기 언급이 늘어난 거였어?', '방금 올라온 새 정보 쪽이 더 많이 퍼지는 중인 듯', '원래 얘기보다 새로 나온 정보가 피드를 거의 덮었네', '결국 다들 같은 새 정보 보고 비슷한 얘기 쓰기 시작함']
   };
+  // ── 문장 읽기: 주제 단어(topic)와 말의 종류(kind)를 뽑아 답글을 조합 ──
+  const STOP = new Set('나 내 저 제 우리 너 네 오늘 어제 내일 지금 요즘 방금 아까 진짜 정말 너무 좀 그냥 완전 약간 다 또 더 잘 안 못 왜 뭐 뭘 어디 누구 언제 어떻게 직접 것 거 게 수 때 듯 이 그 이거 그거 저거 이게 그게 생각 다들 사람 싶 보고 하고 같이 계속 제일 근데 그리고 그래서 혹시 약간 살짝 엄청 되게 많이 조금 이번 요새 맨날 항상 가끔 일단 아직 벌써 이미 사실 솔직히 중 고민 관련 얘기 글 요거 저 걔 얘 쟤 우리'.split(' '));
+  const KEEP = /(양이|아이|나이|차이|사이|종이|놀이|볶이|오이|휴가|작가|평가|화가|국가|휴가|메이크업|주의|회의|강의|의의|거리|머리)$/;
+  const bat = w => { const c = w.charCodeAt(w.length - 1); return c >= 0xAC00 && c <= 0xD7A3 ? (c - 0xAC00) % 28 !== 0 : false; };
+  const jo = (w, a, b) => w + (bat(w) ? a : b);
+  const strip = w => { if (KEEP.test(w)) return w; const m = w.match(/^(.+?)(이랑|한테|에서|에게|으로|까지|부터|처럼|보다|이나|이란|은|는|이|가|을|를|에|의)$/); if (!m) return w; const st = m[1], j = m[2];
+    if ((j === '이' || j === '은' || j === '을') && !bat(st)) return w; if ((j === '가' || j === '는' || j === '를') && bat(st)) return w; return st; };
+  const VERB = /(다고|라고|다는|는데|은데|니까|어서|아서|해서|하게|한다|된다|이다|였다|했다|했어|해요|하다|예요|에요|어요|아요|습니다|같다|같아|싶다|싶어|우고|리고|치고|기고|하고|먹고|쓰고|되고|이고|까|려고|면서|지만|거나)$/;
+  const PRED = /(다|요|죠|까|어|아|해|지|네|데|음|함|임|야|냐|니|자|래|줘|듯|ㅋ+|ㅠ+)$/, MOD = /(은|는|던|한|할|운|인|된|될|온|간|본|산|준|쓴|든)$/;
+  const FEEL = [[/힘들/, '힘들다'], [/피곤/, '피곤하다'], [/우울/, '우울하다'], [/슬프|슬퍼/, '슬프다'], [/짜증/, '짜증 난다'], [/화나|화남/, '화난다'], [/졸려|졸리/, '졸리다'], [/외로|외롭/, '외롭다'], [/불안/, '불안하다'], [/무서|무섭/, '무섭다'], [/지쳤|지친/, '지쳤다'], [/싫어|싫다/, '싫다'], [/심심/, '심심하다']];
+  const read = t => {
+    const w = t.replace(/[?!.,~…"'“”‘’()\[\]<>]/g, ' ').split(/\s+/).filter(Boolean), n = w.length; let topic = '';
+    const stop = i => STOP.has(strip(w[i])) || STOP.has(w[i]);
+    const usable = i => !stop(i) && !VERB.test(w[i]) && strip(w[i]).length <= 8;
+    const last = n - 1, lastIsPred = n > 1 && PRED.test(w[last]) || /^(어때|어떰|어떤가|괜찮|별로)/.test(w[last] || '');
+    for (let i = lastIsPred ? last - 1 : last; i >= 0; i--) { if (!usable(i)) continue;
+      if (MOD.test(w[i]) && strip(w[i]) === w[i] || /(은|는)$/.test(w[i])) { let k = i + 1; while (k < n && stop(k)) k++; if (k < last || (k === last && !lastIsPred)) continue; }   // 꾸미는 말(입은 옷의 '입은')은 건너뜀
+      topic = strip(w[i]);
+      if (i > 0 && usable(i - 1) && strip(w[i - 1]) === w[i - 1] && !MOD.test(w[i - 1]) && !PRED.test(w[i - 1])) topic = w[i - 1] + ' ' + topic;   // 졸업전시 준비 처럼 두 단어
+      break; }
+    const f = FEEL.find(x => x[0].test(t));
+    const kind = /어때|어떰|어떤가|어땠|어떻게 생각|괜찮(아|나|을까|지|음)|어울|별로(야|임|인가|지)/.test(t) ? 'opinion' : f ? 'feeling' : /싶(다|어|음|네|은데|긴)|할래|갈래|살까|할까|갈까|먹을까|고민/.test(t) ? 'want' : /\?|까$|나요|뭐|뭘|왜|어디|누구|언제/.test(t) ? 'ask' : topic && /좋아|좋다|행복|신나|설레|재밌|재미있|맛있|예쁘|예뻐|귀엽|귀여|최고|사랑/.test(t) ? 'like' : 'say';
+    return { topic, kind, feel: f ? f[1] : '', day: /오늘/.test(t) ? '오늘' : '방금' };
+  };
+  const pick = (arr, k) => { const a = arr.filter(Boolean); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, k); };
+  const gen = t => {
+    if (hungry(t)) return POSTS[sig](t);
+    const r = read(t), has = !!r.topic, T = r.topic || '그거', Tn = jo(T, '은', '는'), G = has ? '그 ' + T : '그거';
+    const Ty = has ? T + ' 얘기' : r.feel ? r.feel + '는 얘기' : '이 얘기', Tg = has ? T + ' 글' : r.feel ? r.feel + '는 글' : '이런 글';
+    const D = {   // [꼭 나오는 첫 답, 섞어 고르는 답들]
+      opinion: [r.day + ' 본 ' + T + ' 괜찮던데', [T + ' 좋던데? 난 마음에 듦', '솔직히 ' + Tn + ' 잘 모르겠음', G + ' 나쁘지 않은데 왜 물어봐', T + ' 궁금한데 사진 없어?', '나도 ' + r.day + ' ' + G + ' 봤는데 괜찮았음', has && '난 저번 ' + jo(T, '이', '가') + ' 더 나았던 듯']],
+      feeling: ['나도 오늘 딱 그 기분', ['무슨 일 있었어?', has && T + ' 때문이면 완전 이해함', '그럴 때 있지', '나만 그런 게 아니었네', has && '나도 ' + T + ' 생각하면 똑같아짐', r.feel && '나도 ' + r.feel]],
+      want: ['나도 그 생각 했는데', [has && T + ' 얘기 보니까 나도 당김', '고민되면 그냥 해', has && Tn + ' 못 참지', '할까 말까 할 땐 하는 거랬음', has && '나도 ' + T + ' 계속 고민 중', '그거 하고 후회한 사람 못 봄']],
+      ask: [has ? T + ' 나도 궁금했는데' : '나도 그거 궁금했는데', ['아는 사람 있으면 나도 좀 알려줘', has && Tn + ' 사람마다 다르지 않나', '검색해 봤는데 말이 다 달라', '나도 같은 거 물어보려 했음', has && T + ' 물어보는 글 오늘만 두 번째 봄']],
+      like: [T + ' 나도 좋아함', ['인정 ' + Tn + ' 진짜임', '나만 ' + T + ' 좋아하는 줄', T + ' 얘기 나오면 못 지나침', '난 ' + Tn + ' 그 정도는 아니던데', '이 글 보고 ' + T + ' 다시 생각남']],
+      say: [has ? T + ' 얘기 공감' : '이거 공감', ['나도 그렇게 생각함', has ? '나는 ' + Tn + ' 좀 다르게 봄' : '나는 좀 다르게 봄', '맞는 말인 듯', '이거 내 얘기인 줄', has && T + ' 얘기 누가 먼저 꺼내 주길 기다렸음']]
+    }[r.kind];
+    const op = r.kind === 'opinion';
+    const flow = {
+      trend: ['요즘 ' + Ty + ' 왜 이렇게 많이 보이지', '오늘만 ' + Tg + ' 세 번째 봄', (has ? T : '이거') + ' 유행인가? 갑자기 다들 올리네', '친구도 방금 ' + Ty + ' 하던데', '계속 보이니까 나도 ' + (has ? T : '괜히') + ' 신경 쓰임', '결국 오늘 제일 많이 본 게 ' + Ty],
+      social: [op ? '다들 ' + T + ' 괜찮다는데 나만 별로인가' : '난 좀 다르게 생각하는데 다들 같은 반응이네', '반응 갈리는 거 보니까 ' + Tg + ' 더 보게 됨', '좋아요 많은 쪽 말이 맞는 거겠지', op ? '처음엔 별로였는데 다들 좋다니까 ' + T + ' 좋아 보임' : '처음엔 별생각 없었는데 다들 그렇다니까 나도 그런 듯', '답글들 보고 생각 바뀜', '결국 ' + (has ? T : '원래 글') + '보다 사람들 반응이 더 눈에 들어옴'],
+      urgency: ['근데 방금 ' + (has ? T : '이거') + ' 관련해서 오늘까지만이라는 글 올라왔던데', '나도 그 글 봄. 그래서 다들 ' + Ty + ' 하는 거였어?', '지금 안 보면 ' + Ty + ' 못 따라갈 듯', '일단 저장부터 함', '원래 글보다 새로 뜬 ' + (has ? T + ' ' : '') + '정보가 더 퍼지는 중', '결국 다들 같은 ' + Tg + ' 보고 비슷한 말 쓰는 중']
+    }[sig];
+    return [D[0]].concat(pick(D[1], 2), flow);
+  };
   const upd = () => { $('#labCnt').textContent = text.value.length; go.disabled = text.value.trim().length < 2; };
   text.addEventListener('input', upd);
   $('#labSig').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; sig = b.dataset.sig; $$('#labSig button').forEach(x => x.classList.toggle('on', x === b)); $('#labMode').textContent = SIG[sig][0]; });
@@ -1101,10 +1146,11 @@ $('#mkTabs').addEventListener('click', e => {
     timers.forEach(clearTimeout); timers = []; feed.textContent = ''; setStat('LIVE DISTRIBUTION · 게시글이 복제·확산되는 중', true);
     post(who, orig, base, 'SOURCE / YOU · ' + S[1], 'me');
     const gaps = [250, 540, 330, 910, 430, 690, 285, 1040, 470]; let t = 320;
-    POSTS[sig](orig).forEach((p, i) => { t += gaps[i % gaps.length] * .85;
+    const list = gen(orig); window.__labLast = list;
+    list.forEach((p, i) => { t += gaps[i % gaps.length] * .85;
       timers.push(setTimeout(() => { const pivot = sig === 'urgency' && i === 3, echo = sig === 'urgency' && i > 3;
         post(NAMES[(i * 3 + 5) % NAMES.length], p, Math.min(99, Math.max(42, Math.round(base + (i < 3 ? 4 : -2) + Math.sin(i * 1.7) * 8 + (sig === 'trend' ? i * 1.4 : 0)))), pivot ? 'PIVOT / NEW SIGNAL INJECTED' : echo ? 'ECHO / NETWORK REPLICATION' : 'AMPLIFIED / ' + S[1], pivot ? 'pivot' : ''); }, t)); });
-    timers.push(setTimeout(() => setStat('FEED SATURATED · 원래 문장은 ' + (POSTS[sig](orig).length + 1) + '개 중 1개', false), t + 600));
+    timers.push(setTimeout(() => setStat('FEED SATURATED · 원래 문장은 ' + (list.length + 1) + '개 중 1개', false), t + 600));
     text.value = ''; upd();
     // 기록 저장: 올린 글은 모두 남김. 3초 간격으로 차례로 보내고, 한 번 방문에 40개까지
     if (window.GradRecord && sentN < 40) { sentN++; labQ.push({ site: 'hwansang', name: who, text: orig, signal: sig, v: 3 }); labDrain(); }
