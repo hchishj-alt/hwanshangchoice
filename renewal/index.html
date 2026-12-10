@@ -246,7 +246,13 @@ main,header,footer{position:relative;z-index:1}
 .card.hot small{color:var(--acc)}
 .card s{color:var(--mut2)}
 .card mark{background:none;color:var(--acc);font-weight:650}
-.feedl{display:flex;flex-direction:column;gap:8px;max-height:min(44vh,330px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;padding-right:2px}
+.feedl{display:flex;flex-direction:column;gap:8px;height:min(46vh,360px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;padding-right:2px}
+.lform{display:flex;flex-direction:column;gap:10px}.lform .btn{margin-top:2px}
+.lstat{display:flex;align-items:center;gap:8px;font:500 9.5px/1 var(--mono);letter-spacing:.1em;color:var(--mut2);margin:14px 2px 10px}
+.lstat i{width:6px;height:6px;border-radius:50%;background:var(--mut2)}.lstat.live i{background:var(--acc);box-shadow:0 0 8px var(--acc);animation:ctl 1s ease-in-out infinite}.lstat.live{color:var(--acc)}
+.feedl .card.me{border-color:rgba(255,255,255,.4)}.feedl .card.pivot{border-color:var(--acc);background:rgba(255,98,207,.08)}.feedl .card.pivot small{color:var(--acc)}
+.feedl .card u{text-decoration:none;display:block;font:500 9px/1 var(--mono);letter-spacing:.1em;color:var(--mut2);margin-top:8px}
+.phone .note{margin-top:12px}
 .feedl .card{flex:none}.phone .card{overflow-wrap:anywhere}.lstep[data-step="4"] .card>span{display:block;max-height:8.5em;overflow-y:auto}
 .feedl .card{opacity:0;transform:translateY(14px) scale(.96);transition:opacity .4s,transform .5s var(--spring)}
 .feedl .card.on{opacity:1;transform:none}
@@ -716,7 +722,7 @@ p,li,figcaption,dd{text-wrap:pretty}
 </section>
 
 <!-- 08 ALGORITHM LAB -->
-<section class="lab" id="lab" data-state="ALGORITHM LAB" data-guide="한 문장을 적고 '피드에 올리기'">
+<section class="lab" id="lab" data-state="ALGORITHM LAB" data-guide="한 문장을 적고 '개입시키기'">
   <div class="wrap">
     <p class="eyebrow reveal">PARTICIPATE</p>
     <h2 class="reveal">ALGORITHM <span class="acc">LAB</span></h2>
@@ -727,12 +733,10 @@ p,li,figcaption,dd{text-wrap:pretty}
         <p class="pcnote reveal">폰에서 가장 잘 보이도록 만든 체험입니다. PC에서는 오른쪽 화면에서 바로 해 볼 수 있어요.</p>
       </div>
       <div class="phone reveal" id="phone">
-        <div class="ph-top"><span>ALGORITHM LAB</span><span id="labStep">1 / 4</span></div>
-
-        <div class="lstep on" data-step="1">
-          <h4>지금 믿고 있는 것을<br>한 문장으로 적어 주세요.</h4>
+        <div class="ph-top"><span>ALGORITHM LAB</span><span id="labMode">TREND MODE</span></div>
+        <div class="lform">
           <input class="fld" id="labName" maxlength="12" placeholder="이름 또는 별명" autocomplete="off">
-          <textarea class="fld" id="labText" rows="3" maxlength="80" placeholder="예) 나는 내가 보고 싶은 것을 직접 고른다고 생각한다."></textarea>
+          <textarea class="fld" id="labText" rows="2" maxlength="80" placeholder="예) 나는 내가 보고 싶은 것을 직접 고른다고 생각한다."></textarea>
           <span class="cnt"><span id="labCnt">0</span> / 80</span>
           <p class="hint">알고리즘이 된 당신, 어떤 정보를 개입시키겠습니까?</p>
           <div class="sig" id="labSig">
@@ -740,31 +744,11 @@ p,li,figcaption,dd{text-wrap:pretty}
             <button type="button" data-sig="social"><b>SOCIAL</b>남의 반응</button>
             <button type="button" data-sig="urgency"><b>URGENCY</b>조급함</button>
           </div>
-          <p class="note">적어 주신 이름과 문장은 졸업전시 기록으로 구글 시트에 저장됩니다. 전시 기록 외의 용도로 쓰지 않으며, 삭제를 원하면 맨 아래 연락처로 알려 주세요.</p>
-          <button class="btn" type="button" id="labGo" disabled>피드에 올리기</button>
+          <button class="btn" type="button" id="labGo" disabled>개입시키기</button>
         </div>
-
-        <div class="lstep" data-step="2">
-          <h4>알고리즘이 문장을<br>고쳐 쓰고 있습니다.</h4>
-          <div class="card"><small><span>ORIGINAL</span><span id="labWho"></span></small><span id="labOrig"></span></div>
-          <div class="feedl" id="labEdits"></div>
-          <button class="btn" type="button" id="labNext2" disabled>퍼지는 것 보기</button>
-        </div>
-
-        <div class="lstep" data-step="3">
-          <h4>고쳐진 문장이<br>퍼지고 있습니다.</h4>
-          <div class="meter"><div><small>노출</small><b id="labViews">0</b></div><div><small>원문을 본 사람</small><b id="labReal">0</b></div></div>
-          <div class="feedl" id="labFeed"></div>
-          <button class="btn" type="button" id="labNext3" disabled>처음 문장과 비교하기</button>
-        </div>
-
-        <div class="lstep" data-step="4">
-          <h4>퍼진 것은<br>당신의 문장이 아닙니다.</h4>
-          <div class="card"><small><span>당신이 쓴 문장</span></small><span id="labA"></span></div>
-          <div class="card hot"><small><span>사람들이 본 문장</span><span id="labKeep"></span></small><span id="labB"></span></div>
-          <p class="hint" id="labSigNote"></p>
-          <button class="btn ghost" type="button" id="labAgain">다른 문장으로 다시</button>
-        </div>
+        <div class="lstat" id="labStat"><i></i><span>FEED IDLE · 개입을 기다리는 중</span></div>
+        <div class="feedl" id="labFeed" aria-live="polite"></div>
+        <p class="note">적어 주신 이름과 문장은 졸업전시 기록으로 구글 시트에 저장됩니다. 전시 기록 외의 용도로 쓰지 않으며, 삭제를 원하면 맨 아래 연락처로 알려 주세요. 아래에 뜨는 글들은 실제 사람이 아닌 작품용 연출입니다.</p>
       </div>
     </div>
   </div>
@@ -1089,55 +1073,42 @@ $('#mkTabs').addEventListener('click', e => {
    (기기 안에서만 계산하는 연출입니다. AI·외부 서버를 쓰지 않습니다)
    ============================================================ */
 (() => {
-  const name = $('#labName'), text = $('#labText'), go = $('#labGo'); let sig = 'trend', sentN = 0;
+  const name = $('#labName'), text = $('#labText'), go = $('#labGo'), feed = $('#labFeed'), stat = $('#labStat'); if (!go) return; let sig = 'trend', sentN = 0, timers = [];
   const labQ = []; let labBusy = false;
   const labDrain = () => { if (labBusy || !labQ.length) return; labBusy = true; try { GradRecord.lab(labQ.shift()); } catch (e) {} setTimeout(() => { labBusy = false; labDrain(); }, 3000); };
-  const show = n => { $$('.lstep').forEach(s => s.classList.toggle('on', +s.dataset.step === n)); $('#labStep').textContent = n + ' / 4'; };
-  const upd = () => { $('#labCnt').textContent = text.value.length; go.disabled = text.value.trim().length < 6; };
+  const SIG = { trend: ['TREND MODE', 'TREND', 13], social: ['SOCIAL MODE', 'SOCIAL PROOF', 17], urgency: ['URGENCY MODE', 'URGENCY', 15] };
+  const NAMES = ['AFTERIMAGE', 'BLUEHOUR', 'NOON.ZIP', 'MOMO.LOG', 'SLOWARCHIVE', 'ORBIT_02', 'WINDOWSIDE', 'MIDNIGHT21', '오늘의빈칸', '지나가던사람', 'SOFTNOISE', 'FRAME_17', 'PURPLEHOUR', 'ROOM404'];
+  const hungry = t => /(배고|밥|먹고|먹을|음식|끼니|야식|점심|저녁)/.test(t);
+  const POSTS = {   // 옛 사이트의 글 그대로
+    trend: t => hungry(t) ? ['배고파 진짜', '나도 오늘 계속 배고픔', '요즘 다들 배고파하는 듯?', '이 글 보니까 갑자기 밥 생각남', '오늘 피드에 배고프다는 글 왜 이렇게 많아', '나만 그런 줄 알았는데 다들 똑같네', '저녁 뭐 먹을지 얘기만 계속 뜸', '이 정도면 오늘의 공통 관심사는 밥인 듯', '결국 나도 뭐 먹으러 나갈 것 같음']
+      : [t + ' 이 얘기 오늘 피드에서 계속 보임', '나만 그런 줄 알았는데 비슷한 얘기 하는 사람 진짜 많네', '오늘만 벌써 세 번째 봄. 요즘 다들 이 얘기하는 듯', '이 정도면 그냥 요즘 분위기 자체가 이쪽으로 간 것 같음', '친구 피드에도 똑같은 얘기 떴다던데', '처음엔 그냥 넘겼는데 계속 보이니까 괜히 신경 쓰임', '이거 유행 시작된 건가? 갑자기 언급량 확 늘었네', '다들 비슷하게 말하니까 나도 그런가 싶어짐', '결국 오늘 제일 많이 본 얘기가 이거였음'],
+    social: t => hungry(t) ? ['난 진짜 하나도 안 배고픈데 왜 다들 배고픈 거임?', '왜 이렇게 배고프다는 글이 많은지 궁금하긴 함', '나는 방금 먹어서 공감은 안 되는데 계속 보여', '나도 살짝 배고프긴 한데 이 정도는 아닌 듯', '반응 보니까 사람마다 완전 다르네', '친구는 배고프다 하고 나는 아무 생각 없고', '근데 이 얘기 계속 보니까 괜히 뭔가 먹고 싶어짐', '배고픔도 전염되는 건가 싶을 정도로 많이 뜬다', '내용보다 다들 반응하는 게 더 눈에 들어옴']
+      : ['나는 조금 다르게 생각하는데 왜 다들 같은 반응인지 궁금함', '왜 그렇게 느끼는지 이유는 좀 듣고 싶다', '난 별 생각 없었는데 반응 갈리는 거 보니까 더 보게 됨', '이 얘기 동의하는 사람도 많고 아닌 사람도 꽤 있네', '나는 반대 쪽인데 계속 올라오니까 생각은 해보게 됨', '이게 이렇게까지 화제가 될 얘기였나 싶긴 함', '주변 반응이 다 달라서 오히려 더 궁금해짐', '댓글보다 새 글들이 계속 생기는 게 더 신기함', '결국 내용보다 사람들이 어떻게 반응하는지가 더 보이네'],
+    urgency: t => hungry(t) ? ['나도 배고픈 것 같아', '이 글 보니까 갑자기 뭐 먹어야 할 것 같음', '다들 배고프다 하니까 나도 야식 생각남', '근데 지금 편의점 신상 샌드위치 품절 시작했다는 얘기 도는 중', '아 그 샌드위치 나도 방금 봤는데', '우리 동네도 없더라. 진짜 다들 찾는 건가', '갑자기 배고프다는 얘기보다 그 샌드위치 글이 더 많이 뜸', '나도 괜히 지금 편의점 가봐야 할 것 같은 기분', '결국 다들 같은 샌드위치 얘기하고 있네']
+      : ['나도 일단 이 얘기 저장해둠', '지금 안 보면 나중에 무슨 얘기인지 못 따라갈 것 같음', '갑자기 이 주제 글이 확 늘었네', '근데 방금 다른 글에서 오늘 안에 확인해야 한다는 얘기 올라왔던데', '나도 그 글 봄. 그래서 지금 다들 다시 얘기하는 건가', '아 그래서 갑자기 언급이 늘어난 거였어?', '방금 올라온 새 정보 쪽이 더 많이 퍼지는 중인 듯', '원래 얘기보다 새로 나온 정보가 피드를 거의 덮었네', '결국 다들 같은 새 정보 보고 비슷한 얘기 쓰기 시작함']
+  };
+  const upd = () => { $('#labCnt').textContent = text.value.length; go.disabled = text.value.trim().length < 2; };
   text.addEventListener('input', upd);
-  $('#labSig').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; sig = b.dataset.sig; $$('#labSig button').forEach(x => x.classList.toggle('on', x === b)); });
-
-  const HOOK = { trend: ['지금 난리 난 한마디', '요즘 다들 하는 말'], social: ['다들 공감했다는 그 말', '댓글 창이 터진 한마디'], urgency: ['아직도 모르면 손해', '지금 안 보면 늦는 이야기'] };
-  const REACT = [['AFTERIMAGE', '다들 이 얘기 하길래 나도 눌러 봤다.'], ['BLUEHOUR', '원문은 안 봤는데 무슨 말인지 알 것 같음.'], ['NOON.ZIP', '안 보면 뒤처질 것 같아서 일단 저장.'], ['0_ECHO', '이거 완전 내 얘기. 공유함.'], ['MIRROR.K', '제목만 봐도 답 나오네.']];
-  function soften(s) { // 조심스러운 말투를 단정으로
-    return s.replace(/\s*(라고|다고|고)\s*생각(한다|해요|합니다|해)\.?$/, '다.').replace(/(인|는|은|을|ㄹ)?\s*것\s*같(다|아요|습니다|아)\.?$/, '다.').replace(/(일|할)\s*수도\s*있(다|어요|습니다)\.?$/, '$1 수밖에 없다.').replace(/아마도?\s*/g, '').replace(/가끔은?\s*/g, '항상 ').replace(/어쩌면\s*/g, '');
-  }
-  function cut(s) { const w = s.replace(/[.!?。]+$/, '').split(/\s+/); if (w.length <= 3) return w.join(' '); return w.slice(0, Math.max(2, Math.ceil(w.length * .5))).join(' ') + '…'; }
-  function frag(s) { const w = s.replace(/[.…!?]+/g, '').split(/\s+/).filter(Boolean); if (w.length <= 2) return w.join(' '); const i = Math.floor(Math.random() * (w.length - 1)); return w.slice(i, i + 2).join(' '); }
-  const addCard = (box, cls, head, right, body, delay) => { const c = el('div', 'card ' + cls), sm = el('small'); sm.append(el('span', '', head), el('span', '', right || '')); c.append(sm, el('span', '', body)); box.append(c); setTimeout(() => c.classList.add('on'), delay); return c; };
-  function count(node, to, ms) { const t0 = performance.now(); (function f(t) { const k = clamp((t - t0) / ms); node.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))).toLocaleString('ko-KR'); if (k < 1) requestAnimationFrame(f); })(t0); }
-
-  let orig = '', final = '';
+  $('#labSig').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; sig = b.dataset.sig; $$('#labSig button').forEach(x => x.classList.toggle('on', x === b)); $('#labMode').textContent = SIG[sig][0]; });
+  const setStat = (t, live) => { stat.classList.toggle('live', !!live); stat.lastElementChild.textContent = t; };
+  const post = (who, body, score, reason, kind) => {   // 글자는 전부 textContent 로 넣음
+    const c = el('div', 'card' + (kind ? ' ' + kind : '')), sm = el('small'); sm.append(el('span', '', who), el('span', '', String(score)));
+    c.append(sm, el('span', '', body), el('u', '', reason)); feed.append(c);
+    requestAnimationFrame(() => { c.classList.add('on'); feed.scrollTo({ top: feed.scrollHeight, behavior: reduced ? 'auto' : 'smooth' }); });
+  };
   go.addEventListener('click', () => {
-    orig = text.value.replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 80); if (orig.length < 6) return;
-    const who = (name.value.replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 12)) || '익명';
-    $('#labWho').textContent = who; $('#labOrig').textContent = orig;
-    const s1 = soften(orig), s2 = cut(s1), hook = HOOK[sig][Math.floor(Math.random() * 2)]; final = `${hook} — "${s2}"`;
-    const box = $('#labEdits'); box.textContent = '';
-    addCard(box, '', '01 · 망설임 지우기', '단정', s1, 500);
-    addCard(box, '', '02 · 짧게 자르기', `${orig.length}자 → ${s2.length}자`, s2, 1400);
-    addCard(box, 'hot', '03 · 눌러 보고 싶게', sig.toUpperCase(), final, 2300);
-    $('#labNext2').disabled = true; setTimeout(() => $('#labNext2').disabled = false, 2700);
-    show(2);
+    const orig = text.value.trim().slice(0, 80); if (orig.length < 2) return; const who = (name.value.trim() || '나').slice(0, 12), S = SIG[sig], base = Math.min(99, 38 + S[2] + 26);
+    timers.forEach(clearTimeout); timers = []; feed.textContent = ''; setStat('LIVE DISTRIBUTION · 게시글이 복제·확산되는 중', true);
+    post(who, orig, base, 'SOURCE / YOU · ' + S[1], 'me');
+    const gaps = [250, 540, 330, 910, 430, 690, 285, 1040, 470]; let t = 320;
+    POSTS[sig](orig).forEach((p, i) => { t += gaps[i % gaps.length] * .85;
+      timers.push(setTimeout(() => { const pivot = sig === 'urgency' && i === 3, echo = sig === 'urgency' && i > 3;
+        post(NAMES[(i * 3 + 5) % NAMES.length], p, Math.min(99, Math.max(42, Math.round(base + (i < 3 ? 4 : -2) + Math.sin(i * 1.7) * 8 + (sig === 'trend' ? i * 1.4 : 0)))), pivot ? 'PIVOT / NEW SIGNAL INJECTED' : echo ? 'ECHO / NETWORK REPLICATION' : 'AMPLIFIED / ' + S[1], pivot ? 'pivot' : ''); }, t)); });
+    timers.push(setTimeout(() => setStat('FEED SATURATED · 원래 문장은 ' + (POSTS[sig](orig).length + 1) + '개 중 1개', false), t + 600));
+    text.value = ''; upd();
     // 기록 저장: 올린 글은 모두 남김. 3초 간격으로 차례로 보내고, 한 번 방문에 40개까지
-    if (window.GradRecord && sentN < 40) { sentN++; labQ.push({ site: 'hwansang', name: who, text: orig, signal: sig, v: 2 }); labDrain(); }
+    if (window.GradRecord && sentN < 40) { sentN++; labQ.push({ site: 'hwansang', name: who, text: orig, signal: sig, v: 3 }); labDrain(); }
   });
-  $('#labNext2').addEventListener('click', () => {
-    const box = $('#labFeed'); box.textContent = '';
-    addCard(box, 'hot', 'RECOMMENDED', '추천', final, 200);
-    REACT.slice().sort(() => Math.random() - .5).slice(0, 3).forEach((r, i) => addCard(box, '', r[0], `"${frag(final.split('—')[1] || final)}"`, r[1], 900 + i * 700));
-    const views = 12000 + Math.floor(Math.random() * 80000); count($('#labViews'), views, 3200); count($('#labReal'), Math.floor(Math.random() * 4), 3200);
-    $('#labNext3').disabled = true; setTimeout(() => $('#labNext3').disabled = false, 3300); show(3);
-  });
-  $('#labNext3').addEventListener('click', () => {
-    $('#labA').textContent = orig; $('#labB').textContent = final;
-    const ow = orig.replace(/[.!?…]/g, '').split(/\s+/).filter(Boolean), kept = ow.filter(w => final.includes(w)).length;
-    $('#labKeep').textContent = `남은 단어 ${kept} / ${ow.length}`;
-    const nm = { trend: '유행', social: '남의 반응', urgency: '조급함' }[sig];
-    $('#labSigNote').textContent = `당신은 '${nm}'을 골랐습니다. 하지만 세 가지 신호는 처음부터 모두 켜져 있었습니다. 고른 것은 버튼의 색뿐이었습니다.`;
-    show(4);
-  });
-  $('#labAgain').addEventListener('click', () => { text.value = ''; upd(); show(1); text.focus(); });
 })();
 
 /* ============================================================
