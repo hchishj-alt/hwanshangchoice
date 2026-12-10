@@ -9,7 +9,7 @@ export function start(box, onReady, onFail) {
   renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
   box.append(renderer.domElement);
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0x121016);
-  const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .4;
+  const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .3;
   const cam = new THREE.PerspectiveCamera(42, 1, .05, 60); cam.position.set(-2.4, 1.6, 3.9);
   const ctl = new OrbitControls(cam, renderer.domElement); ctl.target.set(-.6, 1.0, 0); ctl.enableDamping = true; ctl.dampingFactor = .08;
   ctl.minDistance = 1.2; ctl.maxDistance = 5; ctl.minAzimuthAngle = -.55; ctl.maxAzimuthAngle = 2.0; ctl.maxPolarAngle = Math.PI * .495; ctl.enablePan = false; ctl.autoRotate = true; ctl.autoRotateSpeed = .5;
@@ -24,11 +24,22 @@ export function start(box, onReady, onFail) {
   const inner = new THREE.PointLight(0xffffff, 2.4, 2.2, 1.6); inner.position.set(.1, 1.9, -.1); inner.userData.i = 2.4; scene.add(inner); leaks.door.push(inner);
   // 안에서 새어 나오는 빛(바닥 전구색·기둥 안 흰빛·빛 틈)을 켜고 끔
   const GROUP = { '당구대_바닥LED': 'table', '옆면_빛틈': 'table', '기둥_바닥LED': 'door', '안쪽_LED바': 'door', '타공빛_앞': 'door', '타공빛_옆': 'door' }, lmats = { table: [], door: [] }, lit = { table: true, door: true };
-  function leak(k, on) { if (!(k in lit)) return; lit[k] = on; for (const l of leaks[k]) l.intensity = on ? l.userData.i : 0; for (const m of lmats[k]) m.emissiveIntensity = on ? m.userData.ei : 0; }
+  // 유광 패널·거울면에 실제 전시장(바닥 빛·벽·화면)이 비치게: 방을 한 번 둘러 찍어 반사로 씀. 조명을 켜고 끌 때 다시 찍음
+  const GLOSS = /^(유광검정_패널|당구대_밑판_검정|당구대_윗판_검정|안쪽_거울면|모니터_베젤)$/, gloss = []; let ready = false, crt = null, ccam = null, env = null;
+  function bake() {
+    if (!ready) return;
+    try {
+      if (!crt) { crt = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType }); ccam = new THREE.CubeCamera(.1, 30, crt); ccam.position.set(-.7, 1.05, .9); }
+      for (const o of gloss) o.visible = false; ccam.update(renderer, scene); for (const o of gloss) o.visible = true;
+      const old = env; env = pm.fromCubemap(crt.texture); if (old) old.dispose();
+      for (const o of gloss) { const m = o.material; m.envMap = env.texture; m.envMapIntensity = m.name === '안쪽_거울면' ? 1.4 : 2.2; m.needsUpdate = true; }
+    } catch (e) { for (const o of gloss) o.visible = true; }
+  }
+  function leak(k, on) { if (!(k in lit)) return; lit[k] = on; for (const l of leaks[k]) l.intensity = on ? l.userData.i : 0; for (const m of lmats[k]) m.emissiveIntensity = on ? m.userData.ei : 0; bake(); }
 
   new GLTFLoader().load('assets/model/hwansang_install.gltf.json', g => {
     g.scene.traverse(o => { if (!o.isMesh || !o.material) return; if (o.material.map) o.material.map.anisotropy = 8; let k = null, n = o; while (n && !k) { k = GROUP[n.name]; n = n.parent; } if (k) { const ei = o.material.emissiveIntensity; o.material = o.material.clone(); o.material.userData.ei = ei; lmats[k].push(o.material); } });
-    scene.add(g.scene); leak('table', lit.table); leak('door', lit.door); if (onReady) onReady();
+    scene.add(g.scene); g.scene.traverse(o => { if (o.isMesh && o.material && GLOSS.test(o.material.name)) gloss.push(o); }); ready = true; leak('table', lit.table); leak('door', lit.door); if (onReady) onReady();
   }, undefined, e => { if (onFail) onFail(e); });
 
   const views = { all: [[-2.4, 1.6, 3.9], [-.6, 1.0, 0]], film: [[.3, 1.7, 3.2], [.05, 1.5, .5]], face: [[-3.4, 1.7, .7], [-.5, 1.35, 0]], door: [[2.7, 1.45, -1.3], [0, 1.2, 0]], enter: [[-1.3, 1.25, 4.95], [-.3, 1.15, 0]], table: [[-3.1, 2.1, 2.5], [-1.1, 1.0, 0]] };
