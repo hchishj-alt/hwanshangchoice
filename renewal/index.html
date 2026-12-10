@@ -258,9 +258,30 @@ main,header,footer{position:relative;z-index:1}
 @media(max-width:860px){.lab .cols{grid-template-columns:1fr}.lab .pcnote{display:none}}
 
 /* 09 JOMO */
-.jomo{min-height:110svh;display:grid;place-items:center;text-align:center}
-.jomo h2{font-size:clamp(34px,6.6vw,92px)}
+.jomo{text-align:center;padding-top:0}
 .jomo .lead{margin:26px auto 34px}
+.jtail{padding-top:clamp(40px,8vh,90px)}
+/* 스크롤이 재생 막대인 장면 둘: 알고리즘랩 진입(.gate), JOMO 문장(.jflow) */
+.gate,.jflow{position:relative;margin:0 calc(var(--pad)*-1)}
+.gate{height:260vh;margin-top:calc(clamp(96px,16vh,180px)*-1);margin-bottom:clamp(60px,10vh,120px)}
+.jflow{height:420vh}
+.gate .pin,.jflow .pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.gate canvas,.jflow canvas{position:absolute;inset:0;width:100%;height:100%}
+.gt-hud{position:absolute;left:var(--pad);right:var(--pad);top:84px;display:flex;justify-content:space-between;gap:10px;font:500 10px/1.5 var(--mono);letter-spacing:.14em;color:var(--mut)}
+.gt-hud #gtB{color:var(--pink)}.gt-hud span{white-space:nowrap}@media(max-width:640px){.gt-hud #gtA{display:none}}
+.gt-title,.gt-say{position:absolute;left:0;right:0;top:50%;margin:0;text-align:center;will-change:transform,opacity;opacity:0}
+.gt-title{font:700 clamp(40px,10vw,120px)/.95 var(--mono);letter-spacing:.02em;color:#f3eef5}
+.gt-say{font-size:clamp(26px,5vw,60px);font-weight:700;line-height:1.25;letter-spacing:-.04em}.gt-say b{color:var(--pink)}
+.jh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.jw{position:absolute;inset:0}
+.jrow{position:absolute;left:0;white-space:nowrap;font-weight:800;font-size:clamp(84px,19vw,260px);line-height:1;letter-spacing:-.06em;will-change:transform,opacity;display:flex;gap:.35em}
+.jrow span{display:block}
+.jr1,.jr3{color:transparent;-webkit-text-stroke:1.2px rgba(243,238,245,.5)}.jr2{color:#f3eef5}
+.jr1{top:14%}.jr2{top:38%}.jr3{top:62%}
+.jout,.jmo,.jend{position:absolute;left:0;right:0;top:50%;margin:0;font-weight:800;letter-spacing:-.06em;line-height:1;will-change:transform,opacity;opacity:0}
+.jout{font-size:clamp(76px,17vw,230px);color:var(--pink)}
+.jmo{font-size:clamp(90px,22vw,300px);color:#f3eef5}
+.jend{font-size:clamp(44px,9.4vw,128px);line-height:1.12;color:var(--pink)}.jend small{display:block;font-size:.3em;font-weight:500;letter-spacing:-.02em;color:var(--mut);margin-bottom:.9em}
 
 /* 맨 밑: 팀·과정 */
 .making{background:#0b080d;border-top:1px solid var(--line);padding-top:clamp(72px,12vh,130px)}
@@ -703,6 +724,12 @@ p,li,figcaption,dd{text-wrap:pretty}
 
 <!-- 08 ALGORITHM LAB -->
 <section class="lab" id="lab" data-state="ALGORITHM LAB" data-guide="한 문장을 적고 '피드에 올리기'">
+  <div class="gate" id="labgate" aria-hidden="true"><div class="pin">
+    <canvas></canvas>
+    <div class="gt-hud"><span id="gtA">ACCESS · ALGORITHM LAB</span><span id="gtB">ROLE : USER</span><span id="gtC">ENTER 000%</span></div>
+    <p class="gt-title">ALGORITHM<br>LAB</p>
+    <p class="gt-say">이제는 당신이<br><b>개입시킬 차례.</b></p>
+  </div></div>
   <div class="wrap">
     <p class="eyebrow reveal">PARTICIPATE</p>
     <h2 class="reveal">ALGORITHM <span class="acc">LAB</span></h2>
@@ -757,10 +784,21 @@ p,li,figcaption,dd{text-wrap:pretty}
 </section>
 
 <!-- 09 JOMO -->
-<section class="jomo" id="jomo" data-state="JOMO" data-guide="여기서 멈춰도 됩니다">
-  <div>
+<section class="jomo" id="jomo" data-state="JOMO" data-guide="천천히 내려 보세요">
+  <div class="jflow" id="jflow"><div class="pin">
+    <canvas aria-hidden="true"></canvas>
+    <h2 class="jh">흐름에서 벗어난 순간, 비로소 고를 수 있다.</h2>
+    <div class="jw" aria-hidden="true">
+      <div class="jrow jr1"><span>흐름에서</span><span>흐름에서</span><span>흐름에서</span><span>흐름에서</span></div>
+      <div class="jrow jr2"><span>흐름에서</span><span>흐름에서</span><span>흐름에서</span><span>흐름에서</span></div>
+      <div class="jrow jr3"><span>흐름에서</span><span>흐름에서</span><span>흐름에서</span><span>흐름에서</span></div>
+      <p class="jout">벗어난</p>
+      <p class="jmo">순간,</p>
+      <p class="jend"><small>흐름에서 벗어난 순간,</small>비로소<br>고를 수 있다.</p>
+    </div>
+  </div></div>
+  <div class="jtail">
     <p class="eyebrow reveal" style="justify-content:center">JOMO · Joy Of Missing Out</p>
-    <h2 class="reveal">흐름에서 벗어난 순간,<br><span class="acc">비로소 고를 수 있다.</span></h2>
     <p class="lead reveal">놓쳐도 괜찮다는 것을 아는 것. 추천이 멈춘 자리에서 무엇을 볼지 스스로 정하는 것. 〈환상선택〉은 그 문 앞까지만 함께 간다.</p>
     <a class="btn reveal" href="#top" style="display:inline-grid;place-items:center;text-decoration:none">처음으로 돌아가기</a>
   </div>
@@ -1467,6 +1505,63 @@ $('#mkTabs').addEventListener('click', e => {
 })();
 /* ---------- 그림이 한 번 못 불러와지면(폰 통신 끊김 등) 한 번 더 받아 봄 ---------- */
 document.addEventListener('error', e => { const t = e.target; if (t && t.tagName === 'IMG' && !t.dataset.re) { t.dataset.re = '1'; const u = t.getAttribute('src'); if (u && u.indexOf('assets/') === 0) setTimeout(() => { t.setAttribute('src', u + '#again'); }, 600); } }, true);
+
+/* ---------- 스크롤이 재생 막대인 장면: 화면에 붙어 있는 동안 내린 만큼(0~1)만 그림. 시간으로는 안 움직임 ---------- */
+function scrub(root, draw) {
+  const pin = $('.pin', root), cv = $('canvas', root), g = cv.getContext('2d'); let W = 0, H = 0, d = 1, tick = false, last = -1;
+  const size = () => { d = Math.min(2, devicePixelRatio || 1); W = pin.clientWidth; H = pin.clientHeight; cv.width = Math.round(W * d); cv.height = Math.round(H * d); last = -1; run(); };
+  const run = () => { tick = false; const r = root.getBoundingClientRect(); if (r.bottom < -50 || r.top > innerHeight + 50) return; const p = clamp(-r.top / Math.max(1, r.height - innerHeight)); if (Math.abs(p - last) < .0004) return; last = p; g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H); draw(p, g, W, H); };
+  addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(run); } }, { passive: true }); addEventListener('resize', size); size();
+}
+const sm = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const hs = n => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
+
+/* 알고리즘랩 진입: 픽셀 선으로 된 사각 틀들이 화면 밖으로 지나가며 연구실 안으로 들어감 */
+(() => {
+  const root = $('#labgate'); if (!root) return; const tt = $('.gt-title', root), say = $('.gt-say', root), hud = $('.gt-hud', root), A = $('#gtB'), C = $('#gtC');
+  scrub(root, (p, g, W, H) => {
+    const cx = W / 2, cy = H / 2, N = 14, z = p * 9, fadeOut = 1 - sm(.9, 1, p), fadeIn = sm(0, .08, p);
+    g.lineWidth = 1;
+    for (let k = 0; k < N + 9; k++) { // 틀: 깊이 k, 내릴수록 앞으로 옴
+      const dep = k - z; if (dep < -.6 || dep > N) continue; const sc = Math.pow(.72, dep), w = W * .62 * sc, h = H * .62 * sc; if (w > W * 3) continue;
+      const al = clamp(1 - dep / N) * clamp((dep + .6) / .6) * fadeOut * fadeIn; g.strokeStyle = `rgba(243,238,245,${.5 * al})`;
+      const u = Math.max(2, 5 * sc); g.setLineDash(k % 3 ? [u, u * 2.2] : []); g.lineDashOffset = -k * 7; g.strokeRect(cx - w, cy - h, w * 2, h * 2);
+      g.setLineDash([]);
+      for (let i = 0; i < 7; i++) { // 틀 위에 박힌 픽셀
+        const r = hs(k * 13 + i), side = (hs(k * 7 + i * 3) * 4) | 0, t = r * 2 - 1, s = Math.max(1.5, (3 + hs(k + i * 5) * 7) * sc);
+        const x = side < 2 ? cx + t * w : cx + (side === 2 ? -w : w), y = side < 2 ? cy + (side ? h : -h) : cy + t * h;
+        g.fillStyle = hs(k * 3 + i) < .16 ? `rgba(255,98,207,${.9 * al})` : `rgba(243,238,245,${.75 * al})`; g.fillRect(x - s / 2, y - s / 2, s * (hs(i + k) < .4 ? 3 : 1), s);
+      }
+    }
+    g.strokeStyle = `rgba(243,238,245,${.14 * fadeOut * fadeIn})`; g.setLineDash([2, 6]); g.beginPath(); // 소실점으로 모이는 네 줄
+    for (const [sx, sy] of [[0, 0], [W, 0], [0, H], [W, H]]) { g.moveTo(sx, sy); g.lineTo(cx + (sx - cx) * .04, cy + (sy - cy) * .04); } g.stroke(); g.setLineDash([]);
+    const sl = sm(.52, .66, p) * (1 - sm(.66, .8, p)); if (sl > 0) { const y = H * sm(.52, .8, p); g.fillStyle = `rgba(255,98,207,${.8 * sl})`; g.fillRect(0, y, W, 1.5); g.fillStyle = `rgba(255,98,207,${.07 * sl})`; g.fillRect(0, y - 40, W, 40); } // 역할이 바뀌는 순간의 주사선
+    const a1 = sm(.06, .2, p) * (1 - sm(.44, .58, p)), s1 = .8 + p * 1.2 + sm(.4, .58, p) * 5; tt.style.opacity = a1.toFixed(3); tt.style.transform = `translateY(-50%) scale(${s1.toFixed(3)})`;
+    const a2 = sm(.66, .78, p) * fadeOut; say.style.opacity = a2.toFixed(3); say.style.transform = `translateY(calc(-50% + ${((1 - sm(.66, .82, p)) * 26).toFixed(1)}px))`;
+    hud.style.opacity = (fadeIn * fadeOut).toFixed(3); A.textContent = p < .6 ? 'ROLE : USER' : 'ROLE : ALGORITHM'; C.textContent = 'ENTER ' + String(Math.round(p * 100)).padStart(3, '0') + '%';
+  });
+})();
+
+/* JOMO 문장: 흐름에서(줄지어 흐름) → 벗어난(줄이 갈라진 틈) → 순간,(멈춤) → 비로소 고를 수 있다. */
+(() => {
+  const root = $('#jflow'); if (!root) return; const rows = $$('.jrow', root), out = $('.jout', root), mo = $('.jmo', root), end = $('.jend', root);
+  scrub(root, (p, g, W, H) => {
+    const flow = p < .5 ? p : .5 + (p - .5) * (1 - sm(.5, .64, p)) * .6, off = flow * W * 5;         // 흐른 거리: .64에서 완전히 멈춤
+    const gap = sm(.3, .46, p) * (1 - sm(.6, .72, p)), lanes = 26, la = (1 - sm(.66, .84, p)) * sm(0, .05, p), thin = 1 - sm(.5, .64, p) * .6;
+    for (let i = 0; i < lanes; i++) {
+      const t = (i + .5) / lanes, dir = t < .5 ? -1 : 1, y = t * H + dir * gap * H * .2 * (1 - Math.abs(t - .5) * 1.2), sp = .5 + hs(i * 3.1) * 1.1, u = 10 + hs(i * 1.7) * 46, per = u * (2.2 + hs(i) * 3);
+      g.fillStyle = hs(i * 9.3) < .12 ? `rgba(255,98,207,${.85 * la})` : `rgba(243,238,245,${(.2 + hs(i * 5) * .5) * la})`;
+      const hh = Math.max(1, (1.5 + hs(i * 2.3) * 3.5) * thin), st = -((off * sp + hs(i) * 900) % per);
+      for (let x = st; x < W; x += per) g.fillRect(x, y - hh / 2, u, hh);
+    }
+    const pl = sm(.58, .64, p) * (1 - sm(.7, .8, p)); if (pl > 0) { g.fillStyle = `rgba(243,238,245,${.45 * pl})`; g.fillRect(W / 2 - .75, H * .5 - H * .34 * pl, 1.5, H * .68 * pl); } // 멈춘 자리의 재생 막대
+    const ra = sm(.01, .06, p) * (1 - sm(.27, .36, p));
+    rows.forEach((r, i) => { const sp = [1.5, 2.3, 1.1][i]; r.style.opacity = ra.toFixed(3); r.style.transform = `translate3d(${(W * .55 - p / .36 * W * sp).toFixed(1)}px,0,0) skewX(-10deg)`; });
+    const oa = sm(.3, .4, p) * (1 - sm(.56, .63, p)); out.style.opacity = oa.toFixed(3); out.style.transform = `translate3d(${((1 - sm(.3, .44, p)) * W * .5).toFixed(1)}px,-50%,0) skewX(${(-10 * (1 - sm(.34, .48, p))).toFixed(2)}deg)`;
+    const ma = sm(.6, .66, p) * (1 - sm(.76, .83, p)); mo.style.opacity = ma.toFixed(3); mo.style.transform = `translateY(-50%) scale(${(1.5 - sm(.6, .68, p) * .5).toFixed(3)})`; mo.style.letterSpacing = ((1 - sm(.6, .68, p)) * .5 - .06).toFixed(3) + 'em';
+    const ea = sm(.82, .92, p); end.style.opacity = ea.toFixed(3); end.style.transform = `translateY(calc(-50% + ${((1 - ea) * 30).toFixed(1)}px))`;
+  });
+})();
 
 /* ---------- 도입 문장 위를 옮겨 다니는 빛 점: 문장을 위에서 비추고, 세 문장이 끝나면 네모 조각으로 터져 사라짐 ---------- */
 (() => {
