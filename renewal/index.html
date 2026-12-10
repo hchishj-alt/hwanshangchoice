@@ -114,7 +114,8 @@ main,header,footer{position:relative;z-index:1}
 .choice{flex:1;min-height:clamp(120px,24vh,220px);border-radius:22px;border:1px solid var(--line);background:rgba(255,255,255,.03);padding:22px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;transition:transform .6s var(--spring),opacity .4s,border-color .3s,background .3s;will-change:transform}
 .choice small{font:500 10px/1 var(--mono);letter-spacing:.14em;color:var(--mut2)}
 .choice b{font-size:clamp(18px,2.6vw,30px);letter-spacing:-.04em;line-height:1.25}
-.choice.rec{border-color:var(--acc);background:rgba(255,98,207,.10);box-shadow:0 0 80px rgba(255,98,207,.18)}
+.choice.rec{border-color:var(--acc);background:rgba(255,98,207,.10);box-shadow:0 0 0 1px rgba(255,98,207,.55),0 0 22px rgba(255,98,207,.6),0 0 90px 10px rgba(255,98,207,.34);animation:recGlow 2.6s ease-in-out infinite alternate}
+@keyframes recGlow{from{box-shadow:0 0 0 1px rgba(255,98,207,.4),0 0 14px rgba(255,98,207,.4),0 0 60px 4px rgba(255,98,207,.2)}to{box-shadow:0 0 0 1px rgba(255,98,207,.7),0 0 30px rgba(255,98,207,.75),0 0 120px 16px rgba(255,98,207,.42)}}
 .choice.rec small{color:var(--acc)}
 .fopo .say{position:relative;z-index:3;min-height:1.7em;font-size:14px;color:var(--mut);text-align:center}
 
@@ -379,7 +380,21 @@ html.v3dlock,html.v3dlock body{overflow:hidden}
 
 /* 타이틀: 키네틱 타이포 (갈라졌다 붙고, 번졌다 맞춰지고, 크게 들어왔다 자리 잡음) */
 .hero{position:relative;overflow:clip}
-.hero h1{white-space:nowrap;color:#f1ebe4}
+.hero h1{white-space:nowrap;color:#f8f4f9}
+/* 옛 사이트 타이틀의 색감: 분홍·파랑 잔상 글자, 숨 쉬는 빛, 뒤쪽 스펙트럼 */
+.hero{isolation:isolate}
+.hero .hg{position:absolute;z-index:-2;width:65vw;height:65vw;border-radius:50%;filter:blur(90px);opacity:.22;mix-blend-mode:screen;pointer-events:none}
+.hero .hga{left:-23vw;top:-27vw;background:radial-gradient(circle,#ff00dc,transparent 68%)}.hero .hgb{right:-26vw;top:-24vw;background:radial-gradient(circle,#465fff,transparent 68%)}
+.hero .hsp{position:absolute;z-index:-1;inset:22% 10%;border-radius:50%;pointer-events:none;mix-blend-mode:screen;background:conic-gradient(from 210deg,rgba(74,113,255,.05),rgba(106,255,242,.16),rgba(255,255,255,.13),rgba(255,110,220,.2),rgba(108,74,255,.19),rgba(74,217,255,.12),rgba(74,113,255,.05));filter:blur(48px) saturate(1.25);opacity:.5;animation:hspB 8.4s ease-in-out infinite alternate}
+#ktitle>span{position:relative;z-index:2;animation:kglow 5.8s ease-in-out infinite alternate}
+#ktitle .gha,#ktitle .ghb{position:absolute;font-weight:inherit;pointer-events:none;z-index:1}
+#ktitle .gha{left:-.06em;top:-.16em;color:rgba(255,118,223,.16);animation:ghA 7.2s ease-in-out .2s infinite alternate}
+#ktitle .ghb{right:-.1em;bottom:-.2em;color:rgba(125,150,255,.15);animation:ghB 8.1s ease-in-out .8s infinite alternate}
+@keyframes kglow{0%{text-shadow:0 0 14px rgba(255,255,255,.14)}48%{text-shadow:0 0 24px rgba(255,255,255,.28),0 0 50px rgba(255,118,223,.12)}100%{text-shadow:0 0 20px rgba(150,170,255,.3),0 0 58px rgba(255,118,223,.16)}}
+@keyframes ghA{0%{transform:scale(1.1) translate3d(-4px,5px,0);opacity:.45}100%{transform:scale(1.1) translate3d(8px,-9px,0);opacity:.9}}
+@keyframes ghB{0%{transform:scale(.95) translate3d(3px,-2px,0);opacity:.4}100%{transform:scale(.95) translate3d(-10px,10px,0);opacity:.85}}
+@keyframes hspB{0%{opacity:.26;transform:scale(.94) rotate(-4deg)}45%{opacity:.6}100%{opacity:.4;transform:scale(1.09) rotate(7deg)}}
+@media(prefers-reduced-motion:reduce){#ktitle>span,#ktitle b,.hero .hsp{animation:none}}
 .hero h1 span{display:inline-block;will-change:transform}
 #mdot{position:fixed;left:0;top:0;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#f6f1f4;box-shadow:0 0 14px 3px rgba(255,255,255,.5),0 0 60px 18px rgba(255,255,255,.12);pointer-events:none;z-index:6;opacity:0;will-change:transform,opacity}
 .mpx{position:fixed;left:0;top:0;pointer-events:none;z-index:6;background:#f6f1f4}
@@ -455,10 +470,11 @@ p,li,figcaption,dd{text-wrap:pretty}
 <!-- 01 도입 -->
 <section class="hero" data-state="MINE?" data-guide="아래로 스크롤">
   <div>
-    <h1 aria-label="환상선택" id="ktitle"><span aria-hidden="true">환상선택</span></h1>
+    <h1 aria-label="환상선택" id="ktitle"><b class="gha" aria-hidden="true">환상</b><b class="ghb" aria-hidden="true">선택</b><span aria-hidden="true">환상선택</span></h1>
     <p class="q"><span id="typed"></span><span class="caret"></span></p>
     <p class="sub">mime:mine · SCATTER FACE · ART PROJECT 2026</p>
   </div>
+  <i class="hg hga" aria-hidden="true"></i><i class="hg hgb" aria-hidden="true"></i><i class="hsp" aria-hidden="true"></i>
 </section>
 
 <section class="manifesto" data-state="SIGNAL" data-guide="계속 내려 보세요">
@@ -497,7 +513,6 @@ p,li,figcaption,dd{text-wrap:pretty}
 <!-- 03 FOPO -->
 <section class="sticky fopo" id="fopo" data-state="FOPO" data-guide="왼쪽 '내가 고른 것'을 눌러 보세요">
   <div class="stage">
-    <div class="big" aria-hidden="true">FOPO</div>
     <div class="copy">
       <p class="eyebrow" style="justify-content:center">FOPO · Fear Of Other People's Opinions</p>
       <h2>선택은 남아 있지만,<br><span class="acc">답은 정해져 있다.</span></h2>
@@ -865,8 +880,8 @@ const popsBox = $('#pops'), popEls = [];
   POPS.forEach((p, i) => {
     const c = el('div', 'popc'); const sm = el('small'); sm.append(el('span', '', p[0]), el('b', '', (i * 3 + 1) + '초 전'));
     c.append(sm, el('p', '', p[1]), el('u'));
-    const side = i % 2, mob = innerWidth < 700, x = mob ? (side ? 30 + rnd() * 34 : 2 + rnd() * 30) : (side ? 66 + rnd() * 14 : 2 + rnd() * 14), y = mob ? ((i % 4 < 2) ? 9 + rnd() * 17 : 66 + rnd() * 14) : 10 + rnd() * 70;
-    const xx = y > 56 ? (mob ? 2 + rnd() * 10 : 2 + rnd() * 34) : x;
+    const side = i % 2, mob = innerWidth < 700, x = mob ? (side ? 30 + rnd() * 34 : 2 + rnd() * 30) : (side ? 66 + rnd() * 14 : 2 + rnd() * 14), y = mob ? ((i % 4 < 2) ? 9 + rnd() * 17 : 63.5 + ((i * 3) % 4) * 3) : 10 + rnd() * 70;
+    const xx = y > 56 ? (mob ? 2 + ((i * 5) % 7) * 5.4 : 2 + rnd() * 34) : x; // 아래쪽은 '놓친 알림' 위에서 좌우로 고르게 펼침
     c.style.left = xx + '%'; c.style.top = y + '%'; c.style.setProperty('--r', (rnd() * 10 - 5).toFixed(1) + 'deg'); c.style.setProperty('--w', (30 + rnd() * 65 | 0) + '%');
     popsBox.append(c); popEls.push(c);
   });
@@ -1111,12 +1126,13 @@ $('#mkTabs').addEventListener('click', e => {
     for (let i = 0; i < RAMP.length; i++) g.fillText(RAMP[i], Math.ceil(CW * s) * (i + .5), c.height * .54);
     c._tw = Math.ceil(CW * s); return c;
   }
-  const faceImg = (() => {
+  let faceImg = (() => {
     const c = document.createElement('canvas'); c.width = COLS; c.height = ROWS; const g = c.getContext('2d'), d = g.createImageData(COLS, ROWS);
     for (let i = 0; i < N; i++) { const v = Math.pow(orig[i], .8) * 255; d.data[i * 4] = v; d.data[i * 4 + 1] = v * .97; d.data[i * 4 + 2] = v * .95; const c_ = i % COLS, r_ = (i / COLS) | 0, e = Math.min(c_, COLS - 1 - c_) / 7, f = Math.min(r_, ROWS - 1 - r_) / 8; d.data[i * 4 + 3] = 255 * clamp(orig[i] * 6) * clamp(e) * clamp(f); }
     g.putImageData(d, 0, 0);
     let m = c; for (let k = 0; k < 4; k++) { const n = document.createElement('canvas'); n.width = m.width * 2; n.height = m.height * 2; const ng = n.getContext('2d'); ng.imageSmoothingEnabled = true; ng.imageSmoothingQuality = 'high'; ng.drawImage(m, 0, 0, n.width, n.height); m = n; } return m; // 두 배씩 네 번 키워 계단 없이 부드럽게
   })();
+  { const hi = new Image(); hi.onload = () => { faceImg = hi; }; hi.src = 'assets/img/face_hi.webp'; } // 원본 사진으로 만든 또렷한 얼굴(같은 구도). 못 불러오면 위의 것을 그대로 씀
   const stain = document.createElement('canvas'); const SS = 3; stain.width = PW * SS; stain.height = PH * SS; const sctx = stain.getContext('2d'); sctx.scale(SS, SS);   // 번짐은 3배 크기로 그려 또렷하게
   const small = document.createElement('canvas'); small.width = PW; small.height = PH; const smctx = small.getContext('2d', { willReadFrequently: true });
   function resize() {
@@ -1394,13 +1410,17 @@ $('#mkTabs').addEventListener('click', e => {
     const step = t => {
       const k = Math.min(1, (t - t0) / ms), e = wob ? Math.sin(k * Math.PI) ** 1.5 : Math.pow(1 - k, 2.6), s = amp * u * e;
       disp.setAttribute('scale', s.toFixed(1)); turb.setAttribute('baseFrequency', (.006 + .004 * Math.sin(t / 900)).toFixed(4) + ' ' + (.013 + .005 * Math.cos(t / 700)).toFixed(4));
-      const c = s * .07; h.style.textShadow = `${c.toFixed(1)}px 0 0 rgba(255,70,110,${(.75 * e).toFixed(2)}),${(-c).toFixed(1)}px 0 0 rgba(70,200,255,${(.75 * e).toFixed(2)}),0 0 ${(10 + s * .35).toFixed(0)}px rgba(255,255,255,${(.18 + .3 * e).toFixed(2)})`;
-      if (k < 1) raf = requestAnimationFrame(step); else { h.style.filter = ''; h.style.textShadow = '0 0 10px rgba(255,255,255,.18)'; }
+      const c = s * .07; h.style.textShadow = `${c.toFixed(1)}px 0 0 rgba(255,118,223,${(.8 * e).toFixed(2)}),${(-c).toFixed(1)}px 0 0 rgba(125,150,255,${(.85 * e).toFixed(2)}),0 0 ${(10 + s * .35).toFixed(0)}px rgba(255,255,255,${(.18 + .3 * e).toFixed(2)})`;
+      if (k < 1) raf = requestAnimationFrame(step); else { h.style.filter = ''; h.style.textShadow = ''; }
     };
     raf = requestAnimationFrame(step);
   }
   new IntersectionObserver(es => { vis = es[0].isIntersecting; }).observe(h);
-  liquid(150, 2600, false); setInterval(() => { if (vis && scrollY < innerHeight * .4) liquid(46, 1900, true); }, 7000);
+  // 화면이 다 뜬 뒤에 시작해야 녹아 있다가 맺히는 장면이 보임 (비교판에서 단추 2를 눌렀을 때와 같은 세기·길이)
+  h.style.opacity = 0; let began = false;
+  const go = () => { if (began) return; began = true; h.style.transition = 'opacity .5s'; h.style.opacity = 1; liquid(150, 2600, false); };
+  if (document.readyState === 'complete') setTimeout(go, 350); else addEventListener('load', () => setTimeout(go, 350)); setTimeout(go, 3500);
+  setInterval(() => { if (vis && scrollY < innerHeight * .4) liquid(46, 1900, true); }, 7000);
 })();
 
 /* ---------- 도입: 스크롤에 따라 문장이 들어오고 나감 ---------- */
