@@ -114,9 +114,7 @@ main,header,footer{position:relative;z-index:1}
 .choice{flex:1;min-height:clamp(120px,24vh,220px);border-radius:22px;border:1px solid var(--line);background:rgba(255,255,255,.03);padding:22px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;transition:transform .6s var(--spring),opacity .4s,border-color .3s,background .3s;will-change:transform}
 .choice small{font:500 10px/1 var(--mono);letter-spacing:.14em;color:var(--mut2)}
 .choice b{font-size:clamp(18px,2.6vw,30px);letter-spacing:-.04em;line-height:1.25}
-.choice.rec{border-color:var(--acc);background:rgba(255,98,207,.10);box-shadow:0 0 0 1px rgba(255,98,207,.55),0 0 22px rgba(255,98,207,.6),0 0 90px 10px rgba(255,98,207,.34);animation:recGlow 2.6s ease-in-out infinite alternate}
-@keyframes recGlow{from{box-shadow:0 0 0 1px rgba(255,98,207,.4),0 0 14px rgba(255,98,207,.4),0 0 60px 4px rgba(255,98,207,.2)}to{box-shadow:0 0 0 1px rgba(255,98,207,.7),0 0 30px rgba(255,98,207,.75),0 0 120px 16px rgba(255,98,207,.42)}}
-.choice.rec small{color:var(--acc)}
+.choice.rec{transition:transform .6s var(--spring),border-color .6s,background .6s,box-shadow .6s}.choice.rec small{transition:color .6s}
 .fopo .say{position:relative;z-index:3;min-height:1.7em;font-size:14px;color:var(--mut);text-align:center}
 
 /* 04 구조 */
@@ -302,14 +300,15 @@ main,header,footer{position:relative;z-index:1}
 .dwgs figure{margin:0;border-radius:18px;overflow:hidden;background:#08050b;border:1px solid var(--line)}
 .dwg{display:block;width:100%;height:auto}
 .dwg .ln,.dwg .ln2,.dwg .hl,.dwg .mn,.dwg .dm,.dwg .dr,.dwg .sl,.dwg .gw,.dwg .bl{fill:none;stroke:#f3eef5;stroke-width:1.6;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.5s var(--ease),fill .8s .9s,fill-opacity .8s .9s;transition-delay:calc(var(--i)*55ms)}
-.dwg .ln2{stroke-width:1;stroke:rgba(243,238,245,.55)}.dwg .hl{stroke-width:1.1}.dwg .dm{stroke:var(--pink);stroke-width:1}.dwg .dr{stroke:var(--pink);stroke-dasharray:.03}.dwg .mn{stroke:var(--water);stroke-width:1.8}
+.dwg .ln2{stroke-width:1;stroke:rgba(243,238,245,.55)}.dwg .hl{stroke-width:1.1}.dwg .dm{stroke:var(--pink);stroke-width:1}.dwg .dr{stroke:var(--pink);stroke-dasharray:.03}.dwg .mn{stroke:#f3eef5;stroke-width:1.8}
 .dwg .sl{stroke:#ffe9c4;stroke-width:1}.dwg .gw{stroke:#ffd9a0;stroke-width:5;stroke-linecap:round;filter:blur(5px)}.dwg .bl{stroke:#ff5a5a}
 .dwg .fl{stroke:none;fill:#f3eef5;fill-opacity:0;transition:fill-opacity 1.2s 1.2s}
 .dwgs.in .dwg :is(.ln,.ln2,.hl,.mn,.dm,.dr,.sl,.gw,.bl){stroke-dashoffset:0}.dwgs.in .dwg .dr{stroke-dasharray:.03}
-.dwgs.in .dwg .fl{fill-opacity:.07}.dwgs.in .dwg .hl{fill:#f3eef5;fill-opacity:.9}.dwgs.in .dwg .mn{fill:var(--water);fill-opacity:.1}.dwgs.in .dwg .sl{fill:#ffe9c4}.dwgs.in .dwg .bl{fill:#ff5a5a}
+.dwgs.in .dwg .fl{fill-opacity:.07}.dwgs.in .dwg .hl{fill:#f3eef5;fill-opacity:.9}.dwgs.in .dwg .mn{fill:#f3eef5;fill-opacity:.1}.dwgs.in .dwg .sl{fill:#ffe9c4}.dwgs.in .dwg .bl{fill:#ff5a5a}
 .dwg text{font-family:var(--sans);fill:var(--mut)}.dwg .dt{font:500 13px ui-monospace,Menlo,monospace;fill:var(--pink)}.dwg .dno{font:600 12px ui-monospace,Menlo,monospace;fill:var(--pink);letter-spacing:.08em}.dwg .dnm{font-size:16px;font-weight:600;fill:var(--fg)}.dwg .dsb{font-size:13px}
 .dwg .dt,.dwg .dlb{opacity:0;transition:opacity .8s;transition-delay:calc(var(--i)*55ms + .7s)}.dwgs.in .dwg .dt,.dwgs.in .dwg .dlb{opacity:1}
-@media(max-width:860px){.dwgs{grid-template-columns:1fr}.dwgs figure{overflow-x:auto;scrollbar-width:none}.dwgs figure::-webkit-scrollbar{display:none}.dwg{width:640px;max-width:none}.dwg .dsb{font-size:17px}.dwg .dnm{font-size:20px}.dwg .dt{font-size:15px}}
+@media(max-width:860px){.dwgs{grid-template-columns:1fr}.dwgs{margin-left:calc(var(--pad)*-.6);margin-right:calc(var(--pad)*-.6)}.dwg{width:100%}.dwg .dsb{font-size:19px}.dwg .dnm{font-size:23px}.dwg .dt{font-size:24px}.dwg .dno{font-size:20px}.dwg .dlb{font-size:22px}.stage3d{background-position:62% center}.dwg .dlong{display:none}.dcap{display:block!important;padding:0 16px 16px;font-size:12.5px;line-height:1.6;color:var(--mut)}}
+.dcap{display:none}
 @media(prefers-reduced-motion:reduce){.dwg *,.grow figure{transition:none!important}}
 footer{padding:44px var(--pad) 110px;background:#0b080d;font:400 11px/1.8 var(--mono);letter-spacing:.08em;color:var(--mut2);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 
@@ -430,6 +429,19 @@ p,li,figcaption,dd{text-wrap:pretty}
 .dwg .cu{stroke-width:5.5;stroke-linecap:round}
 .theater .yt{position:absolute;right:calc(18px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));font:500 10px/1 var(--mono);letter-spacing:.14em;color:var(--mut2);text-decoration:none}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
+.film .hero-film.yt .play,.film .hero-film.yt::after{display:none}.film .hero-film.yt iframe{z-index:3}.film .hero-film .v3dx{display:none}
+.film .hero-film.scr-on{position:fixed;inset:0;z-index:9998;width:100vw;height:100dvh;margin:0;background:#000;transform:none!important;opacity:1!important;border-radius:0}
+.film .hero-film.scr-on .v3dx{display:block;z-index:4}
+/* SCATTER FACE의 FOMO·FOPO 글씨: 타이틀과 같은 흰색 + 분홍·파랑 잔상. 초록은 채도를 낮춤 */
+.cab .banner::before{background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 4px),linear-gradient(rgba(3,1,4,.6),rgba(3,1,4,.6))}
+.cab .banner::after{display:none}
+.cab .banner b{color:#f8f4f9;text-shadow:0 0 24px rgba(255,255,255,.28),0 0 58px rgba(255,118,223,.16);animation:kglow 5.8s ease-in-out infinite alternate}
+.cab .banner b::before{color:rgba(255,118,223,.5);transform:translate(-.05em,-.1em) scale(1.06);clip-path:none;animation:ghA 7.2s ease-in-out infinite alternate}
+.cab .banner b::after{color:rgba(125,150,255,.5);transform:translate(.06em,.1em) scale(.97);clip-path:none;animation:ghB 8.1s ease-in-out infinite alternate}
+.cab.fopo::after{background:repeating-linear-gradient(0deg,rgba(200,225,210,.045) 0 1px,transparent 1px 4px);box-shadow:inset 0 0 110px rgba(150,200,175,.13);animation:none}
+.cab.fopo .result .st{color:#f8f4f9;text-shadow:-.04em -.03em 0 rgba(255,118,223,.5),.04em .03em 0 rgba(125,150,255,.5),0 0 26px rgba(255,255,255,.3);animation:none}
+.cab.fopo .result .pct{color:#f8f4f9}
+.cab.fopo:not(.full)::before{--l:rgba(243,238,245,.8)}
 /* SCATTER FACE: 상자·검정 바닥 없이 사이트 바닥 위에서 바로. 테두리는 알고리즘이 잡은 가상의 틀 */
 .cab:not(.full){background:none;border:0;border-radius:0;box-shadow:none;overflow:visible}
 .cab .gate,.cab:not(.full) .v3dx{display:none}
@@ -511,7 +523,7 @@ p,li,figcaption,dd{text-wrap:pretty}
 </section>
 
 <!-- 03 FOPO -->
-<section class="sticky fopo" id="fopo" data-state="FOPO" data-guide="왼쪽 '내가 고른 것'을 눌러 보세요">
+<section class="sticky fopo" id="fopo" data-state="FOPO" data-guide="둘 중 하나를 골라 보세요">
   <div class="stage">
     <div class="copy">
       <p class="eyebrow" style="justify-content:center">FOPO · Fear Of Other People's Opinions</p>
@@ -519,7 +531,7 @@ p,li,figcaption,dd{text-wrap:pretty}
     </div>
     <div class="choices">
       <button class="choice mine" id="cMine" type="button"><small>MY CHOICE</small><b>내가 고른 것</b></button>
-      <button class="choice rec" id="cRec" type="button"><small>RECOMMENDED · 98%가 선택</small><b>모두가 고른 것</b></button>
+      <button class="choice rec" id="cRec" type="button"><small id="cRecS">EVERYONE'S CHOICE</small><b>모두가 고른 것</b></button>
     </div>
     <p class="say" id="fopoSay" aria-live="polite">둘 중 하나를 골라 보세요.</p>
   </div>
@@ -667,9 +679,9 @@ p,li,figcaption,dd{text-wrap:pretty}
     <p class="eyebrow reveal">03 · INSTALLATION</p>
     <h2 class="reveal">이 문을 지나면,<br><span class="acc">마임이 시작된다.</span></h2>
     <p class="lead reveal" style="margin-top:24px">필름 속에서 두 사람을 다음 단계로 넘기던 '문'이 전시장에 기둥으로 선다. 두 작업은 이 기둥을 사이에 두고 하나의 설치가 된다.</p>
-    <div class="dwgs reveal" id="dwgs"><figure><svg class="dwg" viewBox="0 -45 1000 690" role="img" aria-label="기둥 네 면의 도면. 계단 모양으로 잘라 낸 두 면이 문이 되고, 나머지 두 면에 모니터가 걸린다."><defs><pattern id="gr" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="rgba(255,255,255,.05)"/></pattern></defs><rect y="-45" width="1000" height="690" fill="url(#gr)"/><path class="fl" pathLength="1" style="--i:1" d="M70.0 70.0 L250.0 70.0 L250.0 120.0 L160.0 120.0 L160.0 140.0 L190.0 140.0 L190.0 150.0 L210.0 150.0 L210.0 170.0 L170.0 170.0 L170.0 180.0 L130.0 180.0 L130.0 200.0 L160.0 200.0 L160.0 240.0 L180.0 240.0 L180.0 250.0 L200.0 250.0 L200.0 270.0 L120.0 270.0 L120.0 300.0 L170.0 300.0 L170.0 330.0 L180.0 330.0 L180.0 350.0 L150.0 350.0 L150.0 360.0 L190.0 360.0 L190.0 390.0 L170.0 390.0 L170.0 410.0 L220.0 410.0 L220.0 420.0 L250.0 420.0 L250.0 483.2 L70.0 483.2 Z"/><path class="fl" pathLength="1" style="--i:2" d="M458.4 70.0 L277.2 70.0 L277.2 130.0 L337.2 130.0 L337.2 140.0 L417.2 140.0 L417.2 170.0 L357.2 170.0 L357.2 180.0 L377.2 180.0 L377.2 220.0 L337.2 220.0 L337.2 240.0 L397.2 240.0 L397.2 290.0 L367.2 290.0 L367.2 310.0 L347.2 310.0 L347.2 330.0 L307.2 330.0 L307.2 350.0 L337.2 350.0 L337.2 360.0 L387.2 360.0 L387.2 380.0 L327.2 380.0 L327.2 400.0 L317.2 400.0 L317.2 430.0 L277.2 430.0 L277.2 483.2 L458.4 483.2 Z"/><path class="ln" pathLength="1" style="--i:3" d="M70.0 70.0 L250.0 70.0 L250.0 120.0 L160.0 120.0 L160.0 140.0 L190.0 140.0 L190.0 150.0 L210.0 150.0 L210.0 170.0 L170.0 170.0 L170.0 180.0 L130.0 180.0 L130.0 200.0 L160.0 200.0 L160.0 240.0 L180.0 240.0 L180.0 250.0 L200.0 250.0 L200.0 270.0 L120.0 270.0 L120.0 300.0 L170.0 300.0 L170.0 330.0 L180.0 330.0 L180.0 350.0 L150.0 350.0 L150.0 360.0 L190.0 360.0 L190.0 390.0 L170.0 390.0 L170.0 410.0 L220.0 410.0 L220.0 420.0 L250.0 420.0 L250.0 483.2 L70.0 483.2 Z"/><path class="ln" pathLength="1" style="--i:4" d="M458.4 70.0 L277.2 70.0 L277.2 130.0 L337.2 130.0 L337.2 140.0 L417.2 140.0 L417.2 170.0 L357.2 170.0 L357.2 180.0 L377.2 180.0 L377.2 220.0 L337.2 220.0 L337.2 240.0 L397.2 240.0 L397.2 290.0 L367.2 290.0 L367.2 310.0 L347.2 310.0 L347.2 330.0 L307.2 330.0 L307.2 350.0 L337.2 350.0 L337.2 360.0 L387.2 360.0 L387.2 380.0 L327.2 380.0 L327.2 400.0 L317.2 400.0 L317.2 430.0 L277.2 430.0 L277.2 483.2 L458.4 483.2 Z"/><rect class="ln" pathLength="1" style="--i:5" x="560" y="70" width="180.0" height="413.2"/><rect class="hl" pathLength="1" style="--i:6" x="626.0" y="274.0" width="10.0" height="20.0"/><rect class="hl" pathLength="1" style="--i:7" x="636.0" y="282.0" width="10.0" height="12.0"/><rect class="hl" pathLength="1" style="--i:8" x="712.0" y="304.0" width="18.0" height="20.0"/><rect class="hl" pathLength="1" style="--i:9" x="664.0" y="426.0" width="24.0" height="8.0"/><rect class="hl" pathLength="1" style="--i:10" x="664.0" y="434.0" width="8.0" height="10.0"/><rect class="hl" pathLength="1" style="--i:11" x="680.0" y="434.0" width="8.0" height="10.0"/><rect class="ln" pathLength="1" style="--i:12" x="801.2" y="70" width="181.2" height="413.2"/><rect class="hl" pathLength="1" style="--i:13" x="959.2" y="310.0" width="18.0" height="20.0"/><rect class="hl" pathLength="1" style="--i:14" x="967.2" y="330.0" width="15.2" height="22.0"/><rect class="hl" pathLength="1" style="--i:15" x="971.2" y="256.0" width="8.0" height="14.0"/><rect class="mn" pathLength="1" style="--i:16" x="549.0" y="71.2" width="222.0" height="128.0" rx="3"/><rect class="mn" pathLength="1" style="--i:17" x="825.8" y="58.2" width="124.0" height="216.0" rx="3"/><path class="dm" pathLength="1" style="--i:18" d="M70 54 L251.20000000000002 54"/><text class="dt" style="--i:18" x="160.60000000000002" y="46" text-anchor="middle">906</text><path class="dm" pathLength="1" style="--i:19" d="M560 54 L740 54"/><text class="dt" style="--i:19" x="650" y="46" text-anchor="middle">900</text><path class="dm" pathLength="1" style="--i:20" d="M52 70 L52 483.20000000000005"/><text class="dt" style="--i:20" x="42" y="276.6" text-anchor="middle" transform="rotate(-90 42 276.6)">2066</text><g class="dlb" style="--i:21"><text x="70" y="527.2"><tspan class="dno">01·02</tspan><tspan class="dnm" dx="10">문</tspan></text><text x="70" y="549.2" class="dsb">계단 모양으로 잘라 낸 두 면. 이 틈으로 의상이 보인다.</text></g><g class="dlb" style="--i:22"><text x="560" y="527.2"><tspan class="dno">03</tspan><tspan class="dnm" dx="10">모니터 1</tspan></text><text x="560" y="549.2" class="dsb">mime:mine 아트필름</text></g><g class="dlb" style="--i:23"><text x="801.2" y="527.2"><tspan class="dno">04</tspan><tspan class="dnm" dx="10">모니터 2</tspan></text><text x="801.2" y="549.2" class="dsb">SCATTER FACE</text></g></svg></figure><figure><svg class="dwg" viewBox="0 0 1000 690" role="img" aria-label="위에서 본 배치와 당구대 정면. 당구대 한쪽 끝이 기둥에 바로 붙고 그 위에 세로 모니터가 걸린다."><rect width="1000" height="690" fill="url(#gr)"/><rect class="ln" pathLength="1" style="--i:1" x="110" y="96" width="480.0" height="240.0" rx="14"/><rect class="ln2" pathLength="1" style="--i:2" x="134" y="120" width="432.0" height="192.0"/><circle class="ln2" pathLength="1" style="--i:3" cx="134" cy="120" r="9"/><circle class="ln2" pathLength="1" style="--i:4" cx="350" cy="116" r="9"/><circle class="ln2" pathLength="1" style="--i:5" cx="566" cy="120" r="9"/><circle class="ln2" pathLength="1" style="--i:6" cx="134" cy="312" r="9"/><circle class="ln2" pathLength="1" style="--i:7" cx="350" cy="316" r="9"/><circle class="ln2" pathLength="1" style="--i:8" cx="566" cy="312" r="9"/><circle class="bl" pathLength="1" style="--i:9" cx="260" cy="246" r="6"/><circle class="bl" pathLength="1" style="--i:10" cx="455" cy="180" r="6"/><circle class="bl" pathLength="1" style="--i:11" cx="494" cy="226" r="6"/><circle class="bl" pathLength="1" style="--i:12" cx="520" cy="188" r="6"/><path class="ln cu" pathLength="1" style="--i:13" d="M162 280 L251 249"/><path class="ln2" pathLength="1" style="--i:14" d="M270 243 L510 166"/><path class="ln" pathLength="1" style="--i:15" d="M864.0 81.0 L594.0 81.0 L594.0 351.0 L864.0 351.0"/><path class="dr" pathLength="1" style="--i:16" d="M864.0 81.0 L864.0 351.0"/><path class="mn" pathLength="1" style="--i:17" d="M582.0 123.0 L582.0 309.0"/><path class="mn" pathLength="1" style="--i:18" d="M578.0 366.0 L910.0 366.0"/><path class="dm" pathLength="1" style="--i:19" d="M110 78 L590 78"/><text class="dt" style="--i:19" x="350" y="70" text-anchor="middle">1600</text><path class="dm" pathLength="1" style="--i:20" d="M92 96 L92 336"/><text class="dt" style="--i:20" x="82" y="216" text-anchor="middle" transform="rotate(-90 82 216)">800</text><path class="dm" pathLength="1" style="--i:21" d="M594.0 63.0 L864.0 63.0"/><text class="dt" style="--i:21" x="729.0" y="55.0" text-anchor="middle">900</text><g class="dlb" style="--i:22"><text x="894.0" y="221.0" class="dsb">문 · 입구</text><text x="564.0" y="109.0" class="dsb" text-anchor="end">모니터 2</text><text x="744.0" y="391.0" class="dsb" text-anchor="middle">모니터 1</text></g><rect class="ln" pathLength="1" style="--i:23" x="110" y="392" width="480" height="54" rx="10"/><rect class="ln" pathLength="1" style="--i:24" x="128" y="446" width="444" height="150"/><rect class="ln2" pathLength="1" style="--i:25" x="330" y="412" width="40" height="15" rx="7.5"/><rect class="sl" pathLength="1" style="--i:26" x="186.8" y="476.0" width="2.4" height="66.0"/><rect class="sl" pathLength="1" style="--i:27" x="188.0" y="541.0" width="108.0" height="2.4"/><rect class="sl" pathLength="1" style="--i:28" x="318.8" y="476.0" width="2.4" height="30.0"/><rect class="sl" pathLength="1" style="--i:29" x="350.0" y="488.9" width="48.0" height="4.2"/><rect class="sl" pathLength="1" style="--i:30" x="284.0" y="550.0" width="144.0" height="2.4"/><circle class="ln2" pathLength="1" style="--i:31" cx="150" cy="614" r="12"/><circle class="ln2" pathLength="1" style="--i:32" cx="550" cy="614" r="12"/><path class="gw" pathLength="1" style="--i:33" d="M128 632 L572 632"/><path class="dm" pathLength="1" style="--i:34" d="M610 392 L610 632"/><text class="dt" style="--i:34" x="630" y="512" text-anchor="middle" transform="rotate(90 630 512)">800</text><g class="dlb" style="--i:35"><text x="110" y="60"><tspan class="dno">05</tspan><tspan class="dnm" dx="10">배치</tspan></text></g><g class="dlb" style="--i:36"><text x="110" y="370"><tspan class="dno">06</tspan><tspan class="dnm" dx="10">SCATTER FACE 컨트롤러 정면</tspan></text></g><g class="dlb" style="--i:37"><text x="632" y="422" class="dsb">옆판의 가는 틈으로 빛이 샌다.</text><text x="632" y="448" class="dsb">공이 떨어지면 가운데 구멍으로 돌아온다.</text><text x="632" y="474" class="dsb">바닥으로 전구색 빛이 번진다.</text></g></svg></figure></div>
+    <div class="dwgs reveal" id="dwgs"><figure><svg class="dwg" viewBox="0 -45 1000 690" role="img" aria-label="기둥 네 면의 도면. 계단 모양으로 잘라 낸 두 면이 문이 되고, 나머지 두 면에 모니터가 걸린다."><defs><pattern id="gr" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="rgba(255,255,255,.05)"/></pattern></defs><rect y="-45" width="1000" height="690" fill="url(#gr)"/><path class="fl" pathLength="1" style="--i:1" d="M70.0 70.0 L250.0 70.0 L250.0 120.0 L160.0 120.0 L160.0 140.0 L190.0 140.0 L190.0 150.0 L210.0 150.0 L210.0 170.0 L170.0 170.0 L170.0 180.0 L130.0 180.0 L130.0 200.0 L160.0 200.0 L160.0 240.0 L180.0 240.0 L180.0 250.0 L200.0 250.0 L200.0 270.0 L120.0 270.0 L120.0 300.0 L170.0 300.0 L170.0 330.0 L180.0 330.0 L180.0 350.0 L150.0 350.0 L150.0 360.0 L190.0 360.0 L190.0 390.0 L170.0 390.0 L170.0 410.0 L220.0 410.0 L220.0 420.0 L250.0 420.0 L250.0 483.2 L70.0 483.2 Z"/><path class="fl" pathLength="1" style="--i:2" d="M458.4 70.0 L277.2 70.0 L277.2 130.0 L337.2 130.0 L337.2 140.0 L417.2 140.0 L417.2 170.0 L357.2 170.0 L357.2 180.0 L377.2 180.0 L377.2 220.0 L337.2 220.0 L337.2 240.0 L397.2 240.0 L397.2 290.0 L367.2 290.0 L367.2 310.0 L347.2 310.0 L347.2 330.0 L307.2 330.0 L307.2 350.0 L337.2 350.0 L337.2 360.0 L387.2 360.0 L387.2 380.0 L327.2 380.0 L327.2 400.0 L317.2 400.0 L317.2 430.0 L277.2 430.0 L277.2 483.2 L458.4 483.2 Z"/><path class="ln" pathLength="1" style="--i:3" d="M70.0 70.0 L250.0 70.0 L250.0 120.0 L160.0 120.0 L160.0 140.0 L190.0 140.0 L190.0 150.0 L210.0 150.0 L210.0 170.0 L170.0 170.0 L170.0 180.0 L130.0 180.0 L130.0 200.0 L160.0 200.0 L160.0 240.0 L180.0 240.0 L180.0 250.0 L200.0 250.0 L200.0 270.0 L120.0 270.0 L120.0 300.0 L170.0 300.0 L170.0 330.0 L180.0 330.0 L180.0 350.0 L150.0 350.0 L150.0 360.0 L190.0 360.0 L190.0 390.0 L170.0 390.0 L170.0 410.0 L220.0 410.0 L220.0 420.0 L250.0 420.0 L250.0 483.2 L70.0 483.2 Z"/><path class="ln" pathLength="1" style="--i:4" d="M458.4 70.0 L277.2 70.0 L277.2 130.0 L337.2 130.0 L337.2 140.0 L417.2 140.0 L417.2 170.0 L357.2 170.0 L357.2 180.0 L377.2 180.0 L377.2 220.0 L337.2 220.0 L337.2 240.0 L397.2 240.0 L397.2 290.0 L367.2 290.0 L367.2 310.0 L347.2 310.0 L347.2 330.0 L307.2 330.0 L307.2 350.0 L337.2 350.0 L337.2 360.0 L387.2 360.0 L387.2 380.0 L327.2 380.0 L327.2 400.0 L317.2 400.0 L317.2 430.0 L277.2 430.0 L277.2 483.2 L458.4 483.2 Z"/><rect class="ln" pathLength="1" style="--i:5" x="560" y="70" width="180.0" height="413.2"/><rect class="hl" pathLength="1" style="--i:6" x="626.0" y="274.0" width="10.0" height="20.0"/><rect class="hl" pathLength="1" style="--i:7" x="636.0" y="282.0" width="10.0" height="12.0"/><rect class="hl" pathLength="1" style="--i:8" x="712.0" y="304.0" width="18.0" height="20.0"/><rect class="hl" pathLength="1" style="--i:9" x="664.0" y="426.0" width="24.0" height="8.0"/><rect class="hl" pathLength="1" style="--i:10" x="664.0" y="434.0" width="8.0" height="10.0"/><rect class="hl" pathLength="1" style="--i:11" x="680.0" y="434.0" width="8.0" height="10.0"/><rect class="ln" pathLength="1" style="--i:12" x="801.2" y="70" width="181.2" height="413.2"/><rect class="hl" pathLength="1" style="--i:13" x="959.2" y="310.0" width="18.0" height="20.0"/><rect class="hl" pathLength="1" style="--i:14" x="967.2" y="330.0" width="15.2" height="22.0"/><rect class="hl" pathLength="1" style="--i:15" x="971.2" y="256.0" width="8.0" height="14.0"/><rect class="mn" pathLength="1" style="--i:16" x="549.0" y="71.2" width="222.0" height="128.0" rx="3"/><rect class="mn" pathLength="1" style="--i:17" x="825.8" y="58.2" width="124.0" height="216.0" rx="3"/><path class="dm" pathLength="1" style="--i:18" d="M70 54 L251.20000000000002 54"/><text class="dt" style="--i:18" x="160.60000000000002" y="46" text-anchor="middle">906</text><path class="dm" pathLength="1" style="--i:19" d="M560 54 L740 54"/><text class="dt" style="--i:19" x="650" y="46" text-anchor="middle">900</text><path class="dm" pathLength="1" style="--i:20" d="M52 70 L52 483.20000000000005"/><text class="dt" style="--i:20" x="42" y="276.6" text-anchor="middle" transform="rotate(-90 42 276.6)">2066</text><g class="dlb" style="--i:21"><text x="70" y="527.2"><tspan class="dno">01·02</tspan><tspan class="dnm" dx="10">문</tspan></text><text x="70" y="549.2" class="dsb dlong">계단 모양으로 잘라 낸 두 면. 이 틈으로 의상이 보인다.</text></g><g class="dlb" style="--i:22"><text x="560" y="527.2"><tspan class="dno">03</tspan><tspan class="dnm" dx="10">모니터 1</tspan></text><text x="560" y="549.2" class="dsb">mime:mine 아트필름</text></g><g class="dlb" style="--i:23"><text x="801.2" y="527.2"><tspan class="dno">04</tspan><tspan class="dnm" dx="10">모니터 2</tspan></text><text x="801.2" y="549.2" class="dsb">SCATTER FACE</text></g></svg><figcaption class="dcap">01·02 문은 계단 모양으로 잘라 낸 두 면. 이 틈으로 의상이 보인다.</figcaption></figure><figure><svg class="dwg" viewBox="0 0 1000 690" role="img" aria-label="위에서 본 배치와 당구대 정면. 당구대 한쪽 끝이 기둥에 바로 붙고 그 위에 세로 모니터가 걸린다."><rect width="1000" height="690" fill="url(#gr)"/><rect class="ln" pathLength="1" style="--i:1" x="110" y="96" width="480.0" height="240.0" rx="14"/><rect class="ln2" pathLength="1" style="--i:2" x="134" y="120" width="432.0" height="192.0"/><circle class="ln2" pathLength="1" style="--i:3" cx="134" cy="120" r="9"/><circle class="ln2" pathLength="1" style="--i:4" cx="350" cy="116" r="9"/><circle class="ln2" pathLength="1" style="--i:5" cx="566" cy="120" r="9"/><circle class="ln2" pathLength="1" style="--i:6" cx="134" cy="312" r="9"/><circle class="ln2" pathLength="1" style="--i:7" cx="350" cy="316" r="9"/><circle class="ln2" pathLength="1" style="--i:8" cx="566" cy="312" r="9"/><circle class="bl" pathLength="1" style="--i:9" cx="260" cy="246" r="6"/><circle class="bl" pathLength="1" style="--i:10" cx="455" cy="180" r="6"/><circle class="bl" pathLength="1" style="--i:11" cx="494" cy="226" r="6"/><circle class="bl" pathLength="1" style="--i:12" cx="520" cy="188" r="6"/><path class="ln cu" pathLength="1" style="--i:13" d="M162 280 L251 249"/><path class="ln2" pathLength="1" style="--i:14" d="M270 243 L510 166"/><path class="ln" pathLength="1" style="--i:15" d="M864.0 81.0 L594.0 81.0 L594.0 351.0 L864.0 351.0"/><path class="dr" pathLength="1" style="--i:16" d="M864.0 81.0 L864.0 351.0"/><path class="mn" pathLength="1" style="--i:17" d="M582.0 123.0 L582.0 309.0"/><path class="mn" pathLength="1" style="--i:18" d="M578.0 366.0 L910.0 366.0"/><path class="dm" pathLength="1" style="--i:19" d="M110 78 L590 78"/><text class="dt" style="--i:19" x="350" y="70" text-anchor="middle">1600</text><path class="dm" pathLength="1" style="--i:20" d="M92 96 L92 336"/><text class="dt" style="--i:20" x="82" y="216" text-anchor="middle" transform="rotate(-90 82 216)">800</text><path class="dm" pathLength="1" style="--i:21" d="M594.0 63.0 L864.0 63.0"/><text class="dt" style="--i:21" x="729.0" y="55.0" text-anchor="middle">900</text><g class="dlb" style="--i:22"><text x="894.0" y="221.0" class="dsb">문 · 입구</text><text x="564.0" y="109.0" class="dsb" text-anchor="end">모니터 2</text><text x="744.0" y="391.0" class="dsb" text-anchor="middle">모니터 1</text></g><rect class="ln" pathLength="1" style="--i:23" x="110" y="392" width="480" height="54" rx="10"/><rect class="ln" pathLength="1" style="--i:24" x="128" y="446" width="444" height="150"/><rect class="ln2" pathLength="1" style="--i:25" x="330" y="412" width="40" height="15" rx="7.5"/><rect class="sl" pathLength="1" style="--i:26" x="186.8" y="476.0" width="2.4" height="66.0"/><rect class="sl" pathLength="1" style="--i:27" x="188.0" y="541.0" width="108.0" height="2.4"/><rect class="sl" pathLength="1" style="--i:28" x="318.8" y="476.0" width="2.4" height="30.0"/><rect class="sl" pathLength="1" style="--i:29" x="350.0" y="488.9" width="48.0" height="4.2"/><rect class="sl" pathLength="1" style="--i:30" x="284.0" y="550.0" width="144.0" height="2.4"/><circle class="ln2" pathLength="1" style="--i:31" cx="150" cy="614" r="12"/><circle class="ln2" pathLength="1" style="--i:32" cx="550" cy="614" r="12"/><path class="gw" pathLength="1" style="--i:33" d="M128 632 L572 632"/><path class="dm" pathLength="1" style="--i:34" d="M610 392 L610 632"/><text class="dt" style="--i:34" x="630" y="512" text-anchor="middle" transform="rotate(90 630 512)">800</text><g class="dlb" style="--i:35"><text x="110" y="60"><tspan class="dno">05</tspan><tspan class="dnm" dx="10">배치</tspan></text></g><g class="dlb" style="--i:36"><text x="110" y="370"><tspan class="dno">06</tspan><tspan class="dnm" dx="10">SCATTER FACE 컨트롤러 정면</tspan></text></g><g class="dlb" style="--i:37"><text x="632" y="422" class="dsb dlong">옆판의 가는 틈으로 빛이 샌다.</text><text x="632" y="448" class="dsb dlong">공이 떨어지면 가운데 구멍으로 돌아온다.</text><text x="632" y="474" class="dsb dlong">바닥으로 전구색 빛이 번진다.</text></g></svg><figcaption class="dcap">옆판의 가는 틈으로 빛이 새고, 공이 떨어지면 가운데 구멍으로 돌아온다. 바닥으로 전구색 빛이 번진다.</figcaption></figure></div>
     <div class="v3d reveal" id="v3d">
-      <div class="stage3d" id="v3dStage"><button type="button" class="btn" id="v3dStart">3D로 돌려 보기</button><p class="hint" id="v3dHint">실제 전시 치수와 현장 사진을 바탕으로 만든 모델입니다 · 약 3MB</p><button type="button" class="v3dx" id="v3dX" hidden>닫기</button></div>
+      <div class="stage3d" id="v3dStage"><button type="button" class="btn" id="v3dStart">가상 전시 공간 관람</button><p class="hint" id="v3dHint">실제 전시 치수와 현장 사진을 바탕으로 만든 모델입니다 · 약 3MB</p><button type="button" class="v3dx" id="v3dX" hidden>닫기</button></div>
       <div class="v3dnav" id="v3dNav" hidden>
         <button type="button" data-v="all" class="on">전체</button><button type="button" data-v="film">1 아트필름</button><button type="button" data-v="door">2 메타포 · 의상</button><button type="button" data-v="table">3 당구대</button>
       </div>
@@ -789,7 +801,7 @@ const CONFIG = {
   // 크레딧. show:false 로 바꾸면 그 사람만 빠집니다. roles 는 한 줄에 하나씩.
   TEAM: [
     { show: true, name: '김하진', en: 'KIM HAJIN', photo: 'f_hajin', org: '건국대학교 글로컬 미디어콘텐츠학과',
-      roles: ['팀 대표 · PM', '인터랙티브 아트 기획 · 제작', '아트필름 PD', '인터랙티브 웹사이트', '의상 디자인', '전시 조감도 · 기술 도면'],
+      roles: ['팀 대표 · PM · PD', '인터랙티브 아트 기획 · 제작', '인터랙티브 웹사이트', '의상 디자인', '전시 조감도 · 기술 도면'],
       mail: 'hchis.hj@gmail.com', tel: '010-5390-0386' },
     { show: true, name: '김시한', en: 'KIM SI HAN', photo: 'f_sihan', org: '건국대학교 글로컬 미디어콘텐츠학과',
       roles: ['연출 Director', '촬영 DOP', '편집 Post AD', '비주얼 디렉터 Visual Director', '아트필름 기획 AE'],
@@ -893,20 +905,26 @@ function updateFomo() {
 }
 
 /* ---------- FOPO: 내 선택은 밀려나고 추천은 커짐 ---------- */
-const cMine = $('#cMine'), cRec = $('#cRec'), say = $('#fopoSay'); let dodge = 0;
-function updateFopo() {
-  const p = prog($('#fopo')), m = innerWidth < 700;
-  const k = clamp((p - .08) / .7);
+const cMine = $('#cMine'), cRec = $('#cRec'), cRecS = $('#cRecS'), say = $('#fopoSay'); let dodge = 0, lean = 0, picks = 0;
+function updateFopo() {   // lean 0 = 둘이 똑같음, 1 = 오른쪽만 남음. 스크롤이 아니라 고른 횟수로 올라감
+  const m = innerWidth < 700, k = lean;
   cMine.style.transform = `translate(${-k * (m ? 8 : 40) + dodge}px,${k * 14}px) scale(${lerp(1, m ? .8 : .66, k)})`;
   cMine.style.opacity = lerp(1, .38, k);
   cRec.style.transform = `scale(${lerp(1, m ? 1.06 : 1.16, k)})`;
+  cRec.style.borderColor = k ? `rgba(255,98,207,${(.35 + k * .65).toFixed(2)})` : '';
+  cRec.style.background = k ? `rgba(255,98,207,${(k * .1).toFixed(3)})` : '';
+  cRec.style.boxShadow = k ? `0 0 0 1px rgba(255,98,207,${(k * .6).toFixed(2)}),0 0 ${(10 + k * 22).toFixed(0)}px rgba(255,98,207,${(k * .7).toFixed(2)}),0 0 ${(40 + k * 80).toFixed(0)}px ${(k * 16).toFixed(0)}px rgba(255,98,207,${(k * .4).toFixed(2)})` : '';
+  cRecS.style.color = k ? 'var(--acc)' : ''; cRecS.textContent = k ? 'RECOMMENDED · ' + Math.round(lerp(61, 98, k)) + '%가 선택' : "EVERYONE'S CHOICE";
 }
-cMine.addEventListener('click', () => {
-  dodge = dodge < 0 ? 0 : -(innerWidth < 700 ? 26 : 90); updateFopo();
-  const msgs = ['정말요? 98%는 오른쪽을 골랐는데요.', '선택은 가능합니다. 다만 추천하지 않습니다.', '이 선택은 잠시 후 다시 물어볼게요.'];
-  say.textContent = msgs[(cMine._n = (cMine._n || 0) + 1) % msgs.length];
-});
-cRec.addEventListener('click', () => { say.textContent = '좋은 선택입니다. 사실 이미 선택되어 있었습니다.'; });
+const pick = mine => {
+  picks++; lean = Math.min(1, picks / 4);
+  if (mine) {
+    dodge = picks > 1 && dodge === 0 ? -(innerWidth < 700 ? 26 : 90) * lean : 0;
+    say.textContent = ['선택했습니다. 그런데 다른 사람들은 오른쪽을 더 많이 골랐어요.', '정말요? 대부분은 오른쪽을 골랐는데요.', '선택은 가능합니다. 다만 추천하지 않습니다.', '이 선택은 잠시 후 다시 물어볼게요.'][Math.min(3, picks - 1)];
+  } else { dodge = 0; say.textContent = picks > 1 ? '좋은 선택입니다. 사실 이미 선택되어 있었습니다.' : '선택했습니다. 다른 사람들도 대부분 이것을 골랐어요.'; }
+  updateFopo();
+};
+cMine.addEventListener('click', () => pick(true)); cRec.addEventListener('click', () => pick(false));
 
 /* ---------- BGM: 자동으로 켜지고(막히면 첫 터치에), 3초 동안 서서히, 끊김 없이 이어서 반복 ---------- */
 (() => {
@@ -1137,7 +1155,7 @@ $('#mkTabs').addEventListener('click', e => {
   const small = document.createElement('canvas'); small.width = PW; small.height = PH; const smctx = small.getContext('2d', { willReadFrequently: true });
   function resize() {
     const r = cv.getBoundingClientRect(); dpr = Math.min(4, (r.width / W) * (devicePixelRatio || 1)); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-    atlas = { w: buildAtlas('#f1ece9'), g: buildAtlas('#5dff9a'), m: buildAtlas('#ff62cf'), d: buildAtlas('#8f8a90') };
+    atlas = { w: buildAtlas('#f1ece9'), g: buildAtlas('#a8dcc0'), m: buildAtlas('#ff62cf'), d: buildAtlas('#8f8a90') };
   }
 
   /* 상태 */
@@ -1333,18 +1351,18 @@ $('#mkTabs').addEventListener('click', e => {
         if (s < 1) ctx.globalAlpha = s; ctx.drawImage(a, gi * tw, 0, tw, th, px[i], py[i], CW, CH); if (s < 1) ctx.globalAlpha = 1;
       }
       if (!res) { // 떨어져 나간 덩어리의 초록 테두리
-        for (let r = 0; r < ROWS; r += 3) for (let c = 0; c < COLS; c += 3) { const i = r * COLS + c; if (st[i] !== 1) continue; const h = hash(chunkOf(i) * 5.1 + seed); if (h > .3) continue; ctx.fillStyle = h < .12 ? 'rgba(93,255,154,.32)' : 'rgba(24,34,28,.85)'; ctx.fillRect(px[i], py[i], CW * 3 * (h < .3 ? 1 : .66), CH * 3 * (h < .3 ? .66 : 1)); }
-        ctx.strokeStyle = 'rgba(93,255,154,.8)'; ctx.lineWidth = .7; ctx.beginPath();
+        for (let r = 0; r < ROWS; r += 3) for (let c = 0; c < COLS; c += 3) { const i = r * COLS + c; if (st[i] !== 1) continue; const h = hash(chunkOf(i) * 5.1 + seed); if (h > .3) continue; ctx.fillStyle = h < .12 ? 'rgba(168,220,192,.32)' : 'rgba(24,34,28,.85)'; ctx.fillRect(px[i], py[i], CW * 3 * (h < .3 ? 1 : .66), CH * 3 * (h < .3 ? .66 : 1)); }
+        ctx.strokeStyle = 'rgba(168,220,192,.8)'; ctx.lineWidth = .7; ctx.beginPath();
         for (let r = 0; r < ROWS; r += 3) for (let c = 0; c < COLS; c += 3) { const i = r * COLS + c; if (st[i] === 1 || (grn[i] && st[i] !== 2 && hash(chunkOf(i) * 2.3) < .16)) ctx.rect(px[i] - .5, py[i] - .5, CW * 3 + 1, CH * 3 + 1); }
         ctx.stroke();
-        if (cracks.length) { ctx.strokeStyle = 'rgba(93,255,154,.55)'; ctx.lineWidth = .6; ctx.beginPath(); for (let i = 0; i < cracks.length; i += 4) { ctx.moveTo(cracks[i], cracks[i + 1]); ctx.lineTo(cracks[i + 2], cracks[i + 3]); } ctx.stroke(); }
+        if (cracks.length) { ctx.strokeStyle = 'rgba(168,220,192,.55)'; ctx.lineWidth = .6; ctx.beginPath(); for (let i = 0; i < cracks.length; i += 4) { ctx.moveTo(cracks[i], cracks[i + 1]); ctx.lineTo(cracks[i + 2], cracks[i + 3]); } ctx.stroke(); }
         for (const b of bars) { ctx.fillStyle = `rgba(210,215,210,${.5 * (1 - (now - b.t) / b.life)})`; ctx.fillRect(b.x, b.y, b.w, b.h); }
       }
       if (phase === 'rebuild') { const y = PY + PH * clamp(tPhase / 1.0); ctx.fillStyle = 'rgba(255,98,207,.8)'; ctx.fillRect(PX - 8, y, PW + 16, 1.5); ctx.fillStyle = 'rgba(255,98,207,.10)'; ctx.fillRect(PX - 8, y - 22, PW + 16, 22); }
     }
     if (ghost.on) { // 내가 친 원래 길 (시스템이 고치기 전)
       ctx.setLineDash([3, 4]); ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(ghost.x, ghost.y, BR, 0, 6.3); ctx.stroke(); ctx.beginPath(); ctx.moveTo(ghost.x, ghost.y); ctx.lineTo(ball.x, ball.y); ctx.stroke(); ctx.setLineDash([]);
-      label('입력한 궤적', ghost.x + 13, ghost.y + 3, 'rgba(255,255,255,.7)'); label('반영된 궤적', ball.x + 13, ball.y + 3, '#5dff9a');
+      label('입력한 궤적', ghost.x + 13, ghost.y + 3, 'rgba(255,255,255,.7)'); label('반영된 궤적', ball.x + 13, ball.y + 3, '#a8dcc0');
     }
     if (drag && phase === 'aim') {
       const p = pull(); if (p.l > 6) {
@@ -1364,7 +1382,7 @@ $('#mkTabs').addEventListener('click', e => {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     label(stage === 'B' ? 'VER B · MONITOR OUTSIDE' : 'VER A · MONITOR INSIDE', 12, 20, 'rgba(255,255,255,.55)');
     if (phase !== 'result') { ctx.textAlign = 'right'; label(`SHOT ${Math.min(shot + (phase === 'aim' ? 1 : 0), totalShots())} / ${totalShots()}`, W - 12, 20, 'rgba(255,255,255,.55)'); ctx.textAlign = 'left'; }
-    if (phase === 'roll' && k > 0) { if ((now * 3 | 0) % 2) label('ALGORITHM INTERVENTION', 12, H - 14, '#5dff9a'); }
+    if (phase === 'roll' && k > 0) { if ((now * 3 | 0) % 2) label('ALGORITHM INTERVENTION', 12, H - 14, '#a8dcc0'); }
     else if (phase === 'roll' || phase === 'aim') label('INPUT = OUTPUT', 12, H - 14, 'rgba(255,255,255,.28)');
   }
 
@@ -1434,6 +1452,32 @@ $('#mkTabs').addEventListener('click', e => {
   };
   addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(run); } }, { passive: true }); addEventListener('resize', run); run();
 })();
+/* ---------- 아이폰: 우리 단추로는 소리 나는 자동 재생을 허락받지 못해 유튜브를 한 번 더 눌러야 함
+   → 필름 자리에 유튜브 화면을 바로 깔아 두고, 그걸 한 번 누르면 재생과 동시에 상영 화면으로 넓힘 ---------- */
+(() => {
+  const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const box = $('#filmBox'); if (!IOS || !box) return;
+  let f = null, open = false, x = null;
+  const cmd = c => { try { f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: c, args: [] }), 'https://www.youtube-nocookie.com'); } catch (e) {} };
+  const close = () => { if (!open) return; open = false; cmd('pauseVideo'); box.classList.remove('scr-on'); document.documentElement.classList.remove('v3dlock'); window.__bgmDuck(false); };
+  const enter = () => { if (open) return; open = true; box.classList.add('scr-on'); document.documentElement.classList.add('v3dlock'); window.__bgmDuck(true); };
+  const make = () => {
+    if (f) return; f = document.createElement('iframe');
+    f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(CONFIG.YOUTUBE_ID) + '?enablejsapi=1&playsinline=1&rel=0&origin=' + encodeURIComponent(location.origin);
+    f.title = 'mime:mine 아트필름'; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin';
+    f.addEventListener('load', () => { try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), 'https://www.youtube-nocookie.com'); cmd('addEventListener'); f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'addEventListener', args: ['onStateChange'] }), 'https://www.youtube-nocookie.com'); } catch (e) {} });
+    x = el('button', 'v3dx', '나가기'); x.type = 'button'; x.addEventListener('click', close);
+    box.classList.add('yt'); box.append(f, x);
+  };
+  addEventListener('message', e => {
+    if (!f || e.source !== f.contentWindow || !/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(e.origin)) return;
+    let d = e.data; try { if (typeof d === 'string') d = JSON.parse(d); } catch (x) { return; }
+    const st = d && (d.event === 'onStateChange' ? d.info : d.event === 'infoDelivery' && d.info ? d.info.playerState : undefined);
+    if (st === 1) enter();
+  });
+  new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { make(); o.disconnect(); } }, { rootMargin: '120% 0px' }).observe(box);
+})();
+
 /* ---------- 도입 문장 위를 옮겨 다니는 빛 점: 문장을 위에서 비추고, 세 문장이 끝나면 네모 조각으로 터져 사라짐 ---------- */
 (() => {
   const sec = $('.manifesto'), dot = $('#mdot'), ps = $$('.manifesto p'); if (!sec || !dot || !ps.length || reduced) return;
