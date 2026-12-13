@@ -1269,7 +1269,7 @@ $('#mkTabs').addEventListener('click', e => {
   btn.hidden = false; btn.addEventListener('click', () => open(true)); more.addEventListener('click', () => load(false));
   pop.addEventListener('click', e => { if (e.target === pop || e.target.closest('#labPopX')) open(false); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && pop.classList.contains('on')) open(false); });
-  const note = $('#phone .note'); if (note) note.textContent = '적어 주신 이름과 문장은 졸업전시 기록으로 구글 시트에 저장되고, ‘다른 사람의 이야기’에서 다른 방문자에게도 보입니다. 답글을 만들기 위해 문장이 구글 AI로 전달될 수 있습니다. 실명 대신 별명을 권합니다. 삭제를 원하면 맨 아래 연락처로 알려 주세요. 아래에 뜨는 글들은 실제 사람이 아닌 작품용 연출입니다.';
+  const note = $('#phone .note'); if (note) note.textContent = '이름과 문장은 저장되어 다른 방문자에게 공개되고, 답글 생성을 위해 구글 AI로 전달됩니다. 별명을 권해요. 삭제는 맨 아래 연락처로. 답글은 작품용 연출입니다.';
   // 글 보내기: 3초에 한 번. AI 답글(글자 배열)이 오면 돌려주고, 아니면 null
   window.__labShare = (name, body, signal) => { const now = Date.now(); if (now - lastSend < 3000) return null; lastSend = now;
     return fetch(api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ name: String(name).slice(0, 12), body: String(body).slice(0, 80), signal }) })
