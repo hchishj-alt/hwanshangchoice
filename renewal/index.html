@@ -254,6 +254,22 @@ main,header,footer{position:relative;z-index:1}
 .feedl .card.me{border-color:rgba(255,255,255,.4)}.feedl .card.pivot{border-color:var(--acc);background:rgba(255,98,207,.08)}.feedl .card.pivot small{color:var(--acc)}
 .feedl .card u{text-decoration:none;display:block;font:500 9px/1 var(--mono);letter-spacing:.1em;color:var(--mut2);margin-top:8px}
 .phone .note{margin-top:12px}
+.others{display:block;width:100%;margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:none;color:var(--fg);font:500 12px/1 var(--mono);letter-spacing:.08em;cursor:pointer}
+.others[hidden]{display:none}
+.opop{position:fixed;inset:0;z-index:9990;background:rgba(0,0,0,.62);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .35s}
+.opop.on{opacity:1;pointer-events:auto}
+.osheet{width:min(100%,520px);max-height:78dvh;display:flex;flex-direction:column;background:#0b070d;border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));transform:translateY(24px);transition:transform .45s var(--spring)}
+.opop.on .osheet{transform:none}
+.ohead{display:flex;justify-content:space-between;align-items:center;font:500 10px/1 var(--mono);letter-spacing:.12em;color:var(--mut2);padding:2px 2px 12px}
+.ohead button{background:none;border:1px solid var(--line);border-radius:99px;color:var(--fg);font:inherit;padding:8px 12px;cursor:pointer}
+.olist{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column}
+.orow{padding:12px 2px;border-top:1px solid var(--line)}
+.orow small{display:flex;justify-content:space-between;gap:10px;font:500 10px/1.2 var(--mono);letter-spacing:.06em;color:var(--mut2);margin-bottom:6px}
+.orow small b{color:var(--fg);font-weight:600}
+.orow p{margin:0;font-size:14.5px;line-height:1.55;overflow-wrap:anywhere}
+.ostat{margin:10px 2px 0;font-size:12.5px;color:var(--mut2)}.ostat:empty{display:none}
+.omore{margin-top:10px;padding:11px;border:1px solid var(--line);border-radius:12px;background:none;color:var(--fg);font:500 11px/1 var(--mono);cursor:pointer}.omore[hidden]{display:none}
+html.poplock{overflow:hidden}
 .feedl .card{flex:none}.phone .card{overflow-wrap:anywhere}.lstep[data-step="4"] .card>span{display:block;max-height:8.5em;overflow-y:auto}
 .feedl .card{opacity:0;transform:translateY(14px) scale(.96);transition:opacity .4s,transform .5s var(--spring)}
 .feedl .card.on{opacity:1;transform:none}
@@ -485,7 +501,15 @@ p,li,figcaption,dd{text-wrap:pretty}
 <body>
 <div id="water" aria-hidden="true"></div>
 <div class="bar" id="bar"></div>
-<div id="mdot" aria-hidden="true"></div><div id="jdot" class="ldot" aria-hidden="true"></div><div id="labEdge" aria-hidden="true"></div><div id="labCtl" role="status"><i></i>AI가 당신의 디바이스를 조종 중입니다.</div>
+<div id="mdot" aria-hidden="true"></div><div id="jdot" class="ldot" aria-hidden="true"></div><div id="labPop" class="opop" aria-hidden="true" role="dialog" aria-label="다른 사람의 이야기">
+  <div class="osheet">
+    <div class="ohead"><span>OTHERS · 다른 사람의 이야기</span><button type="button" id="labPopX" aria-label="닫기">닫기</button></div>
+    <div class="olist" id="labPopList"></div>
+    <p class="ostat" id="labPopStat"></p>
+    <button type="button" class="omore" id="labPopMore" hidden>이전 이야기 더 보기</button>
+  </div>
+</div>
+<div id="labEdge" aria-hidden="true"></div><div id="labCtl" role="status"><i></i>AI가 당신의 디바이스를 조종 중입니다.</div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="liq" x="-25%" y="-60%" width="150%" height="220%" color-interpolation-filters="sRGB"><feTurbulence id="liqT" type="fractalNoise" baseFrequency="0.006 0.013" numOctaves="2" seed="4" result="n"/><feDisplacementMap id="liqD" in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 
 
@@ -749,6 +773,7 @@ p,li,figcaption,dd{text-wrap:pretty}
         </div>
         <div class="lstat" id="labStat"><i></i><span>FEED IDLE · 개입을 기다리는 중</span></div>
         <div class="feedl" id="labFeed" aria-live="polite"></div>
+        <button type="button" class="others" id="labOthers" hidden>다른 사람의 이야기 보기</button>
         <p class="note">적어 주신 이름과 문장은 졸업전시 기록으로 구글 시트에 저장됩니다. 전시 기록 외의 용도로 쓰지 않으며, 삭제를 원하면 맨 아래 연락처로 알려 주세요. 아래에 뜨는 글들은 실제 사람이 아닌 작품용 연출입니다.</p>
       </div>
     </div>
@@ -798,6 +823,9 @@ p,li,figcaption,dd{text-wrap:pretty}
    환상선택 — 고치기 쉬운 값은 여기 한곳에 모았습니다.
    ============================================================ */
 const CONFIG = {
+  // 알고리즘랩 저장소: 구글 시트에 붙인 스크립트(google/Code.gs)를 '웹 앱'으로 배포한 주소.
+  // https://script.google.com/macros/s/…/exec 꼴. 채우면 '다른 사람의 이야기 보기'와 AI 답글이 켜집니다. (AI 키는 여기 말고 스크립트 속성에)
+  LAB_API: '',
   YOUTUBE_ID: 'e1qJO2YFUkI',          // 아트필름 유튜브 주소 끝부분
   SHOW_CONTACT: true,                 // false 로 바꾸면 팀 연락처(메일·전화)가 모두 숨겨집니다
   // 스캐터 페이스 타수: verB에서 개입 없이 치는 횟수, verB 전체 횟수, verA 횟수
@@ -1074,7 +1102,7 @@ $('#mkTabs').addEventListener('click', e => {
    (기기 안에서만 계산하는 연출입니다. AI·외부 서버를 쓰지 않습니다)
    ============================================================ */
 (() => {
-  const name = $('#labName'), text = $('#labText'), go = $('#labGo'), feed = $('#labFeed'), stat = $('#labStat'); if (!go) return; let sig = 'trend', sentN = 0, timers = [];
+  const name = $('#labName'), text = $('#labText'), go = $('#labGo'), feed = $('#labFeed'), stat = $('#labStat'); if (!go) return; let sig = 'trend', sentN = 0, timers = [], runId = 0;
   const labQ = []; let labBusy = false;
   const labDrain = () => { if (labBusy || !labQ.length) return; labBusy = true; try { GradRecord.lab(labQ.shift()); } catch (e) {} setTimeout(() => { labBusy = false; labDrain(); }, 3000); };
   const SIG = { trend: ['TREND MODE', 'TREND', 13], social: ['SOCIAL MODE', 'SOCIAL PROOF', 17], urgency: ['URGENCY MODE', 'URGENCY', 15] };
@@ -1146,16 +1174,44 @@ $('#mkTabs').addEventListener('click', e => {
     const orig = text.value.trim().slice(0, 80); if (orig.length < 2) return; const who = (name.value.trim() || '나').slice(0, 12), S = SIG[sig], base = Math.min(99, 38 + S[2] + 26);
     timers.forEach(clearTimeout); timers = []; feed.textContent = ''; setStat('LIVE DISTRIBUTION · 게시글이 복제·확산되는 중', true);
     post(who, orig, base, 'SOURCE / YOU · ' + S[1], 'me');
-    const gaps = [250, 540, 330, 910, 430, 690, 285, 1040, 470]; let t = 320;
-    const list = gen(orig); window.__labLast = list;
-    list.forEach((p, i) => { t += gaps[i % gaps.length] * .85;
-      timers.push(setTimeout(() => { const pivot = sig === 'urgency' && i === 3, echo = sig === 'urgency' && i > 3;
-        post(NAMES[(i * 3 + 5) % NAMES.length], p, Math.min(99, Math.max(42, Math.round(base + (i < 3 ? 4 : -2) + Math.sin(i * 1.7) * 8 + (sig === 'trend' ? i * 1.4 : 0)))), pivot ? 'PIVOT / NEW SIGNAL INJECTED' : echo ? 'ECHO / NETWORK REPLICATION' : 'AMPLIFIED / ' + S[1], pivot ? 'pivot' : ''); }, t)); });
-    timers.push(setTimeout(() => setStat('FEED SATURATED · 원래 문장은 ' + (list.length + 1) + '개 중 1개', false), t + 600));
+    const mine = sig, my = ++runId, gaps = [250, 540, 330, 910, 430, 690, 285, 1040, 470];
+    const run = list => { if (my !== runId) return; let t = 120; window.__labLast = list;
+      list.forEach((p, i) => { t += gaps[i % gaps.length] * .85;
+        timers.push(setTimeout(() => { const pivot = mine === 'urgency' && i === 3, echo = mine === 'urgency' && i > 3;
+          post(NAMES[(i * 3 + 5) % NAMES.length], p, Math.min(99, Math.max(42, Math.round(base + (i < 3 ? 4 : -2) + Math.sin(i * 1.7) * 8 + (mine === 'trend' ? i * 1.4 : 0)))), pivot ? 'PIVOT / NEW SIGNAL INJECTED' : echo ? 'ECHO / NETWORK REPLICATION' : 'AMPLIFIED / ' + S[1], pivot ? 'pivot' : ''); }, t)); });
+      timers.push(setTimeout(() => setStat('FEED SATURATED · 원래 문장은 ' + (list.length + 1) + '개 중 1개', false), t + 600)); };
+    // 저장소가 연결돼 있으면 글을 보내고 AI 답글을 4.5초까지 기다림. 안 오면 규칙으로 만든 답글
+    const rule = gen(orig), ask = window.__labShare && sentN < 40 ? window.__labShare(who, orig, sig) : null;
+    if (ask) Promise.race([ask, new Promise(r => setTimeout(r, 4500))]).then(a => run(a || rule), () => run(rule)); else timers.push(setTimeout(() => run(rule), 200));
     text.value = ''; upd();
     // 기록 저장: 올린 글은 모두 남김. 3초 간격으로 차례로 보내고, 한 번 방문에 40개까지
     if (window.GradRecord && sentN < 40) { sentN++; labQ.push({ site: 'hwansang', name: who, text: orig, signal: sig, v: 3 }); labDrain(); }
   });
+})();
+
+/* 다른 사람의 이야기 — 올린 글을 구글 시트 스크립트로 보내고, 팝업에서 댓글 보듯 읽음 */
+(() => {
+  const api = CONFIG.LAB_API || '', btn = $('#labOthers'), pop = $('#labPop'); if (!btn || !pop) return;
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(api)) return;   // 주소를 넣기 전에는 아무것도 안 함
+  const list = $('#labPopList'), more = $('#labPopMore'), stat = $('#labPopStat'); let last = 0, busy = false, lastSend = 0;
+  const BAD = /(씨\s*발|시\s*발|ㅅㅂ|ㅆㅂ|병\s*신|ㅂㅅ|좆|존\s*나|졸\s*라|지\s*랄|ㅈㄹ|개\s*새|새\s*끼|미친\s*(놈|년)|꺼\s*져|죽어|fuck|shit|bitch)/gi;
+  const clean = (t, n) => String(t == null ? '' : t).slice(0, n || 80).replace(BAD, m => '＊'.repeat(m.replace(/\s/g, '').length));
+  const ago = d => { const x = new Date(d).getTime(); if (!x) return ''; const m = Math.max(0, (Date.now() - x) / 60000); return m < 1 ? '방금' : m < 60 ? Math.floor(m) + '분 전' : m < 1440 ? Math.floor(m / 60) + '시간 전' : Math.floor(m / 1440) + '일 전'; };
+  const SG = { trend: 'TREND', social: 'SOCIAL', urgency: 'URGENCY' };
+  const row = r => { const c = el('div', 'orow'), sm = el('small'); sm.append(el('b', '', clean(r.name, 12) || '나'), el('span', '', [ago(r.t), SG[r.signal] || 'TREND'].filter(Boolean).join(' · '))); c.append(sm, el('p', '', clean(r.body))); return c; };
+  const load = async reset => { if (busy) return; busy = true; stat.textContent = '불러오는 중'; if (reset) { list.textContent = ''; last = 0; }
+    try { const r = await fetch(api + (last ? '?before=' + last : '')); if (!r.ok) throw 0; const d = await r.json(), a = Array.isArray(d.posts) ? d.posts.slice(0, 60) : [];
+      a.forEach(x => list.append(row(x))); if (a.length) last = Number(a[a.length - 1].id) || 0; more.hidden = !d.more || !a.length; stat.textContent = list.children.length ? '' : '아직 남겨진 이야기가 없습니다.'; }
+    catch (e) { stat.textContent = '지금은 불러올 수 없습니다. 잠시 뒤에 다시 열어 주세요.'; more.hidden = true; } busy = false; };
+  const open = on => { pop.classList.toggle('on', on); pop.setAttribute('aria-hidden', on ? 'false' : 'true'); document.documentElement.classList.toggle('poplock', on); if (on) load(true); };
+  btn.hidden = false; btn.addEventListener('click', () => open(true)); more.addEventListener('click', () => load(false));
+  pop.addEventListener('click', e => { if (e.target === pop || e.target.closest('#labPopX')) open(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && pop.classList.contains('on')) open(false); });
+  const note = $('#phone .note'); if (note) note.textContent = '적어 주신 이름과 문장은 졸업전시 기록으로 구글 시트에 저장되고, ‘다른 사람의 이야기’에서 다른 방문자에게도 보입니다. 답글을 만들기 위해 문장이 구글 AI로 전달될 수 있습니다. 실명 대신 별명을 권합니다. 삭제를 원하면 맨 아래 연락처로 알려 주세요. 아래에 뜨는 글들은 실제 사람이 아닌 작품용 연출입니다.';
+  // 글 보내기: 3초에 한 번. AI 답글(글자 배열)이 오면 돌려주고, 아니면 null
+  window.__labShare = (name, body, signal) => { const now = Date.now(); if (now - lastSend < 3000) return null; lastSend = now;
+    return fetch(api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ name: String(name).slice(0, 12), body: String(body).slice(0, 80), signal }) })
+      .then(r => r.ok ? r.json() : null).then(d => { const a = d && Array.isArray(d.replies) ? d.replies.filter(x => typeof x === 'string' && x.trim()).slice(0, 9).map(x => clean(x.trim(), 60)) : []; return a.length >= 6 ? a : null; }).catch(() => null); };
 })();
 
 /* ============================================================
