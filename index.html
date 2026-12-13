@@ -268,6 +268,26 @@ main,header,footer{position:relative;z-index:1}
 .orow small b{color:var(--fg);font-weight:600}
 .orow p{margin:0;font-size:14.5px;line-height:1.55;overflow-wrap:anywhere}
 .orow.algo small b i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#5b8cff;box-shadow:0 0 8px rgba(91,140,255,.7);margin-right:7px;vertical-align:1px}
+.orow.tw{display:grid;grid-template-columns:34px minmax(0,1fr);gap:11px;position:relative;opacity:0;transform:translateY(10px);transition:opacity .45s,transform .6s var(--spring)}
+.orow.tw.on{opacity:1;transform:none}
+.orow.tw.algo{border-top:0;padding-top:6px}
+.orow.tw.cont::before{content:"";position:absolute;left:18.5px;top:52px;bottom:-4px;width:1px;background:var(--line)}
+.orow.tw.algo.cont::before{top:46px}
+.oav{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:600;color:rgba(255,255,255,.82);border:1px solid var(--line);user-select:none}
+.orow.tw small{margin-bottom:5px;align-items:baseline}
+.orow.tw small span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.omain em{display:block;font-style:normal;font-size:11.5px;line-height:1.3;color:var(--mut2);margin:0 0 4px}
+.omain em.otag{font:500 10px/1.2 var(--mono);letter-spacing:.08em;color:#8fb0ff}
+.oq{border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin-top:8px;display:grid;gap:4px;font-size:13px;line-height:1.5;color:var(--mut2);overflow-wrap:anywhere}
+.oq b{font:600 10px/1.2 var(--mono);letter-spacing:.06em;color:var(--fg)}
+.oact{display:flex;gap:18px;align-items:center;margin-top:9px;font:500 10.5px/1 var(--mono);color:var(--mut2)}
+.oact span{display:inline-flex;gap:5px;align-items:center}
+.oact svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.oact .osig{margin-left:auto;letter-spacing:.1em}
+.otrend{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding:11px 13px;margin:8px 0 12px;border:1px solid var(--line);border-radius:12px;font:500 10px/1.2 var(--mono);letter-spacing:.06em;color:var(--mut2);opacity:0;transition:opacity .5s}
+.otrend.on{opacity:1}
+.otrend b{font:600 13.5px/1.2 inherit;font-family:inherit;letter-spacing:0;color:var(--fg)}
+.otrend span:last-child{margin-left:auto}
 .oleg{font:500 10px/1 var(--mono);letter-spacing:.06em;color:var(--mut2);padding:0 2px 12px;margin:0}
 .oleg i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#5b8cff;margin-right:7px;vertical-align:1px}
 .ostat{margin:10px 2px 0;font-size:12.5px;color:var(--mut2)}.ostat:empty{display:none}
@@ -1169,6 +1189,8 @@ $('#mkTabs').addEventListener('click', e => {
     }[sig];
     return [D[0]].concat(pick(D[1], 2), flow);
   };
+  window.__labGen = (t, sg) => { const k = sig; sig = SIG[sg] ? sg : 'trend'; try { return gen(String(t)); } finally { sig = k; } };   // 팝업 타임라인이 옛 글의 답글을 다시 지어낼 때 씀
+  window.__labTopic = t => hungry(String(t)) ? '배고파' : read(String(t)).topic;
   const upd = () => { $('#labCnt').textContent = text.value.length; go.disabled = text.value.trim().length < 2; };
   text.addEventListener('input', upd);
   $('#labSig').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; sig = b.dataset.sig; $$('#labSig button').forEach(x => x.classList.toggle('on', x === b)); $('#labMode').textContent = SIG[sig][0]; });
@@ -1211,12 +1233,37 @@ $('#mkTabs').addEventListener('click', e => {
   const SG = { trend: 'TREND', social: 'SOCIAL', urgency: 'URGENCY' };
   // 알고리즘이 끼워 넣은 글: 모양은 같고, 별명 앞의 작은 파란 점으로만 구분
   const ALGO = ['AFTERIMAGE', 'BLUEHOUR', 'NOON.ZIP', 'MOMO.LOG', 'SLOWARCHIVE', 'ORBIT_02', 'WINDOWSIDE', 'MIDNIGHT21', '오늘의빈칸', '지나가던사람', 'SOFTNOISE', 'FRAME_17', 'PURPLEHOUR', 'ROOM404', '새벽세시', 'LOOP_09', '익명의고양이', 'STATIC.TV', '아무개', 'ECHO_ROOM'];
-  const row = (r, algo) => { const c = el('div', 'orow' + (algo ? ' algo' : '')), sm = el('small'), b = el('b', '', clean(r.name, 12) || '나'); if (algo) b.prepend(el('i'));
-    sm.append(b, el('span', '', algo ? '' : [ago(r.t), SG[r.signal] || 'TREND'].filter(Boolean).join(' · '))); c.append(sm, el('p', '', clean(r.body))); return c; };
-  const load = async reset => { if (busy) return; busy = true; stat.textContent = '불러오는 중'; if (reset) { list.textContent = ''; last = 0; }
+  // 타임라인 한 칸: 프로필·별명·@아이디·글·(답글/인용 표시)·숫자. 글자는 전부 textContent, 아이콘만 고정 SVG
+  const hash = v => { let h = 7; for (const c of String(v)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+  const num = n => n >= 10000 ? (n / 10000).toFixed(1).replace(/\.0$/, '') + '만' : n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + '천' : String(n);
+  const IC = { r: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>', p: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 16V8h9m0 0-3-3m3 3-3 3M17 8v8H8m0 0 3 3m-3-3 3-3"/></svg>', h: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>' };
+  const act = (k, n) => { const sp = el('span'); sp.innerHTML = IC[k]; sp.append(num(n)); return sp; };
+  const tw = o => { const c = el('div', 'orow tw' + (o.algo ? ' algo' : '') + (o.cont ? ' cont' : '')), av = el('div', 'oav', [...o.name][0] || '?'), m = el('div', 'omain'), sm = el('small'), b = el('b', '', o.name);
+    av.style.background = 'hsl(' + hash(o.name) % 360 + ' 26% 24%)'; if (o.algo) b.prepend(el('i'));
+    sm.append(b, el('span', '', [o.handle, o.when].filter(Boolean).join(' · '))); m.append(sm);
+    if (o.to) m.append(el('em', '', '@' + o.to + ' 님에게 보내는 답글')); if (o.tag) m.append(el('em', 'otag', o.tag));
+    m.append(el('p', '', o.body));
+    if (o.quote) { const q = el('div', 'oq'); q.append(el('b', '', o.quote.name), el('span', '', o.quote.body)); m.append(q); }
+    const a = el('div', 'oact'); a.append(act('r', o.cnt[0]), act('p', o.cnt[1]), act('h', o.cnt[2])); if (o.sig) a.append(el('span', 'osig', o.sig)); m.append(a);
+    c.append(av, m); return c; };
+  const handle = (n, k) => n.toLowerCase().replace(/[^a-z0-9_.]/g, '') || 'anon' + (k % 900 + 100);
+  // 글 하나 = 타래 하나: 내 글 → 알고리즘 답글(답글·인용·끼어든 글), 뒤로 갈수록 숫자가 원래 글보다 커짐 → 실시간 트렌드 띠
+  const thread = x => { const out = [], id = Number(x.id) || 0, nm = clean(x.name, 12) || '나', body = clean(x.body), sg = SG[x.signal] ? x.signal : 'trend', when = ago(x.t), h = hash(id + body);
+    let rp = Array.isArray(x.replies) ? x.replies.filter(y => typeof y === 'string' && y.trim()).slice(0, 9).map(y => clean(y.trim(), 60)) : [];
+    if (rp.length < 6 && window.__labGen) { try { rp = window.__labGen(String(x.body || '').slice(0, 80), sg).map(y => clean(y, 80)); } catch (e) { rp = []; } }   // 답글이 저장 안 된 글은 같은 규칙으로 다시 지음
+    out.push(tw({ name: nm, handle: '@guest_' + id, when, body, cnt: [rp.length, h % 4, 2 + h % 9], sig: SG[sg], cont: rp.length > 0 }));
+    rp.forEach((y, i) => { const an = ALGO[(id * 7 + i * 3) % ALGO.length], k = hash(y + i + id), pivot = sg === 'urgency' && i === 3, quote = !pivot && (i === 2 || i === 6), grow = Math.round((8 + k % 40) * Math.pow(1.7, i));
+      out.push(tw({ name: an, handle: '@' + handle(an, k), when, body: y, algo: true, to: pivot || quote ? '' : nm, tag: pivot ? '지금 뜨는 글' : quote ? '인용' : '', quote: quote ? { name: nm, body } : null, cnt: [k % 7 + i, Math.round(grow / 3), grow], cont: i < rp.length - 1 })); });
+    let tp = ''; try { tp = window.__labTopic ? clean(window.__labTopic(String(x.body || '')), 20) : ''; } catch (e) {}
+    if (tp && rp.length) { const t = el('div', 'otrend'); t.append(el('span', '', '실시간 트렌드'), el('b', '', '#' + tp.replace(/\s+/g, '')), el('span', '', num(900 + h % 9000) + ' 게시물')); out.push(t); }
+    return out; };
+  // 화면에 들어오는 칸부터 하나씩 차례로 뜸
+  let nextAt = 0; const show = n => { if (reduced) { n.classList.add('on'); return; } const now = performance.now(), at = Math.max(now, nextAt); nextAt = at + 110 + Math.random() * 230; setTimeout(() => n.classList.add('on'), at - now); };
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); show(e.target); } }), { root: list, rootMargin: '0px 0px 40px 0px' }) : null;
+  const put = n => { list.append(n); if (io) io.observe(n); else n.classList.add('on'); };
+  const load = async reset => { if (busy) return; busy = true; stat.textContent = '불러오는 중'; if (reset) { list.textContent = ''; last = 0; nextAt = 0; }
     try { const r = await fetch(api + (last ? '?before=' + last : '')); if (!r.ok) throw 0; const d = await r.json(), a = Array.isArray(d.posts) ? d.posts.slice(0, 60) : [];
-      a.forEach(x => { list.append(row(x)); const rp = Array.isArray(x.replies) ? x.replies.filter(y => typeof y === 'string' && y.trim()).slice(0, 9) : [];
-        rp.forEach((y, i) => list.append(row({ name: ALGO[((Number(x.id) || 0) * 7 + i * 3) % ALGO.length], body: y.slice(0, 60) }, true))); }); if (a.length) last = Number(a[a.length - 1].id) || 0; more.hidden = !d.more || !a.length; stat.textContent = list.children.length ? '' : '아직 남겨진 이야기가 없습니다.'; }
+      a.forEach(x => thread(x).forEach(put)); if (a.length) last = Number(a[a.length - 1].id) || 0; more.hidden = !d.more || !a.length; stat.textContent = list.children.length ? '' : '아직 남겨진 이야기가 없습니다.'; }
     catch (e) { stat.textContent = '지금은 불러올 수 없습니다. 잠시 뒤에 다시 열어 주세요.'; more.hidden = true; } busy = false; };
   const open = on => { pop.classList.toggle('on', on); pop.setAttribute('aria-hidden', on ? 'false' : 'true'); document.documentElement.classList.toggle('poplock', on); if (on) load(true); };
   btn.hidden = false; btn.addEventListener('click', () => open(true)); more.addEventListener('click', () => load(false));
