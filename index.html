@@ -1276,6 +1276,18 @@ $('#mkTabs').addEventListener('click', e => {
       .then(r => r.ok ? r.json() : null).then(d => { const a = d && Array.isArray(d.replies) ? d.replies.filter(x => typeof x === 'string' && x.trim()).slice(0, 9).map(x => clean(x.trim(), 60)) : []; return a.length >= 6 ? a : null; }).catch(() => null); };
 })();
 
+/* 씬 스틸: .strip 에 data-n(파일 앞이름)·data-count(장수)만큼 사진을 넣고, 옆으로 넘기면 아래 점과 번호가 따라감. 0장이면 자리를 숨김 */
+(() => {
+  $$('.strip').forEach(st => { const n = st.dataset.n, c = parseInt(st.dataset.count, 10) || 0, dots = st.nextElementSibling, media = st.parentElement;
+    if (!n || c < 1) { media.hidden = true; return; }
+    const two = i => String(i).padStart(2, '0'), marks = [], num = el('span', '', '01 / ' + two(c));
+    for (let i = 1; i <= c; i++) { const fg = el('figure'), im = el('img'); fg.style.margin = '0'; im.src = 'assets/img/' + n + '_' + two(i) + '.webp'; im.alt = (st.dataset.alt || '') + ' ' + i; im.decoding = 'async'; if (i > 1) im.loading = 'lazy'; im.dataset.zoom = ''; fg.append(im); st.append(fg);
+      if (dots && c > 1) { const d = el('i'); marks.push(d); dots.append(d); } }
+    if (!dots || c < 2) return; dots.append(num); marks[0].classList.add('on'); let raf = 0;
+    st.addEventListener('scroll', () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; const k = Math.max(0, Math.min(c - 1, Math.round(st.scrollLeft / (st.scrollWidth / c)))); marks.forEach((d, i) => d.classList.toggle('on', i === k)); num.textContent = two(k + 1) + ' / ' + two(c); }); }, { passive: true });
+  });
+})();
+
 /* 줄나눔: .lead 문단을 문장마다 한 덩이(.sn)로 묶음. PC에서는 문장 중간이 아니라 문장 사이에서 줄이 바뀜 */
 (() => {
   $$('p.lead').forEach(p => { const groups = [[]];
