@@ -947,7 +947,7 @@ function updateFopo() {   // lean 0 = 둘이 똑같음, 1 = 오른쪽만 남음.
   cRec.style.borderColor = k ? `rgba(255,98,207,${(.35 + k * .65).toFixed(2)})` : '';
   cRec.style.background = k ? `rgba(255,98,207,${(k * .1).toFixed(3)})` : '';
   cRec.style.boxShadow = k ? `0 0 0 1px rgba(255,98,207,${(k * .6).toFixed(2)}),0 0 ${(10 + k * 22).toFixed(0)}px rgba(255,98,207,${(k * .7).toFixed(2)}),0 0 ${(40 + k * 80).toFixed(0)}px ${(k * 16).toFixed(0)}px rgba(255,98,207,${(k * .4).toFixed(2)})` : '';
-  cRecS.style.color = k ? 'var(--acc)' : ''; cRecS.textContent = k ? 'RECOMMENDED · ' + Math.round(lerp(61, 98, k)) + '%가 선택' : "EVERYONE'S CHOICE";
+  cRecS.style.color = k ? 'var(--acc)' : ''; if (k) { const pc = el('span', '', Math.round(lerp(61, 98, k)) + '%가 선택'); pc.style.cssText = 'display:block;white-space:nowrap;margin-top:4px'; cRecS.replaceChildren('RECOMMENDED', pc); } else cRecS.textContent = "EVERYONE'S CHOICE";
 }
 const pick = mine => {
   picks++; lean = Math.min(1, picks / 4);
