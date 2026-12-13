@@ -9,6 +9,7 @@
  *   GEMINI_MODEL = (안 적어도 됨. 기본 gemini-3.5-flash-lite)
  * 로 넣습니다. 키가 없으면 저장·목록만 동작하고 답글은 사이트의 규칙으로 만들어집니다.
  *
+ * 알고리즘 답글은 같은 줄 F열(replies)에 함께 저장됩니다.
  * 글 지우기: 시트에서 그 줄을 지우거나 E열(hidden)에 TRUE 를 적으면 사이트에서 사라집니다.
  */
 var SHEET = 'posts';          // 시트 탭 이름
@@ -18,13 +19,16 @@ var PAGE = 30;                // 한 번에 보여 주는 글 수
 
 function sheet_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName(SHEET);
-  if (!sh) { sh = ss.insertSheet(SHEET); sh.appendRow(['time', 'name', 'body', 'signal', 'hidden']); sh.setFrozenRows(1); }
+  if (!sh) { sh = ss.insertSheet(SHEET); sh.appendRow(['time', 'name', 'body', 'signal', 'hidden', 'replies']); sh.setFrozenRows(1); }
   return sh;
 }
 function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 function clip_(v, n) { return String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n); }
 // 시트가 =, +, -, @ 로 시작하는 글을 수식으로 읽지 않게 앞에 ' 를 붙임
 function safe_(s) { return /^[=+\-@]/.test(s) ? "'" + s : s; }
+
+// F열(replies)에 적어 둔 알고리즘 답글(JSON 글자)을 배열로
+function rep_(v) { try { var a = JSON.parse(String(v || '[]')); return Array.isArray(a) ? a.filter(function (x) { return typeof x === 'string'; }).map(function (x) { return clip_(x, 60); }).slice(0, 9) : []; } catch (e) { return []; } }
 
 /** 목록: ?before=줄번호 (없으면 최신부터) */
 function doGet(e) {
@@ -33,10 +37,10 @@ function doGet(e) {
   if (hit) return ContentService.createTextOutput(hit).setMimeType(ContentService.MimeType.JSON);
   var sh = sheet_(), last = sh.getLastRow(), end = before ? Math.min(before - 1, last) : last, out = [];
   while (end >= 2 && out.length < PAGE) {
-    var start = Math.max(2, end - 59), rows = sh.getRange(start, 1, end - start + 1, 5).getValues();
+    var start = Math.max(2, end - 59), rows = sh.getRange(start, 1, end - start + 1, 6).getValues();
     for (var i = rows.length - 1; i >= 0 && out.length < PAGE; i--) {
       var r = rows[i]; if (r[4] === true || String(r[4]).toUpperCase() === 'TRUE' || !r[2]) continue;
-      out.push({ id: start + i, t: r[0] instanceof Date ? r[0].toISOString() : '', name: clip_(r[1], 12), body: clip_(r[2], 80), signal: clip_(r[3], 10) });
+      out.push({ id: start + i, t: r[0] instanceof Date ? r[0].toISOString() : '', name: clip_(r[1], 12), body: clip_(r[2], 80), signal: clip_(r[3], 10), replies: rep_(r[5]) });
     }
     end = start - 1;
   }
@@ -54,10 +58,13 @@ function doPost(e) {
   if (n >= PER_MIN) return json_({ ok: false, why: 'busy' });
   cache.put(mk, String(n + 1), 90);
   var lock = LockService.getScriptLock();
-  try { lock.waitLock(8000); sheet_().appendRow([new Date(), safe_(name), safe_(body), signal, false]); cache.remove('list_0'); }
+  var sh = sheet_(), rowNo = 0;
+  try { lock.waitLock(8000); sh.appendRow([new Date(), safe_(name), safe_(body), signal, false]); rowNo = sh.getLastRow(); cache.remove('list_0'); }
   catch (err) { return json_({ ok: false, why: 'lock' }); }
   finally { try { lock.releaseLock(); } catch (x) {} }
   var replies = null; try { replies = ai_(body, signal); } catch (err) {}
+  // 알고리즘 답글도 같은 줄 F열에 남김(팝업에서 글 아래 이어서 보임)
+  if (replies && rowNo > 1) { try { sh.getRange(rowNo, 6).setValue(JSON.stringify(replies)); cache.remove('list_0'); } catch (err) {} }
   return json_({ ok: true, replies: replies });
 }
 

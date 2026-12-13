@@ -267,6 +267,9 @@ main,header,footer{position:relative;z-index:1}
 .orow small{display:flex;justify-content:space-between;gap:10px;font:500 10px/1.2 var(--mono);letter-spacing:.06em;color:var(--mut2);margin-bottom:6px}
 .orow small b{color:var(--fg);font-weight:600}
 .orow p{margin:0;font-size:14.5px;line-height:1.55;overflow-wrap:anywhere}
+.orow.algo small b i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#5b8cff;box-shadow:0 0 8px rgba(91,140,255,.7);margin-right:7px;vertical-align:1px}
+.oleg{font:500 10px/1 var(--mono);letter-spacing:.06em;color:var(--mut2);padding:0 2px 12px;margin:0}
+.oleg i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#5b8cff;margin-right:7px;vertical-align:1px}
 .ostat{margin:10px 2px 0;font-size:12.5px;color:var(--mut2)}.ostat:empty{display:none}
 .omore{margin-top:10px;padding:11px;border:1px solid var(--line);border-radius:12px;background:none;color:var(--fg);font:500 11px/1 var(--mono);cursor:pointer}.omore[hidden]{display:none}
 html.poplock{overflow:hidden}
@@ -508,6 +511,7 @@ p,li,figcaption,dd{text-wrap:pretty}
 <div id="mdot" aria-hidden="true"></div><div id="jdot" class="ldot" aria-hidden="true"></div><div id="labPop" class="opop" aria-hidden="true" role="dialog" aria-label="다른 사람의 이야기">
   <div class="osheet">
     <div class="ohead"><span>OTHERS · 다른 사람의 이야기</span><button type="button" id="labPopX" aria-label="닫기">닫기</button></div>
+    <p class="oleg"><i></i>알고리즘이 끼워 넣은 글</p>
     <div class="olist" id="labPopList"></div>
     <p class="ostat" id="labPopStat"></p>
     <button type="button" class="omore" id="labPopMore" hidden>이전 이야기 더 보기</button>
@@ -1205,10 +1209,14 @@ $('#mkTabs').addEventListener('click', e => {
   const clean = (t, n) => String(t == null ? '' : t).slice(0, n || 80).replace(BAD, m => '＊'.repeat(m.replace(/\s/g, '').length));
   const ago = d => { const x = new Date(d).getTime(); if (!x) return ''; const m = Math.max(0, (Date.now() - x) / 60000); return m < 1 ? '방금' : m < 60 ? Math.floor(m) + '분 전' : m < 1440 ? Math.floor(m / 60) + '시간 전' : Math.floor(m / 1440) + '일 전'; };
   const SG = { trend: 'TREND', social: 'SOCIAL', urgency: 'URGENCY' };
-  const row = r => { const c = el('div', 'orow'), sm = el('small'); sm.append(el('b', '', clean(r.name, 12) || '나'), el('span', '', [ago(r.t), SG[r.signal] || 'TREND'].filter(Boolean).join(' · '))); c.append(sm, el('p', '', clean(r.body))); return c; };
+  // 알고리즘이 끼워 넣은 글: 모양은 같고, 별명 앞의 작은 파란 점으로만 구분
+  const ALGO = ['AFTERIMAGE', 'BLUEHOUR', 'NOON.ZIP', 'MOMO.LOG', 'SLOWARCHIVE', 'ORBIT_02', 'WINDOWSIDE', 'MIDNIGHT21', '오늘의빈칸', '지나가던사람', 'SOFTNOISE', 'FRAME_17', 'PURPLEHOUR', 'ROOM404', '새벽세시', 'LOOP_09', '익명의고양이', 'STATIC.TV', '아무개', 'ECHO_ROOM'];
+  const row = (r, algo) => { const c = el('div', 'orow' + (algo ? ' algo' : '')), sm = el('small'), b = el('b', '', clean(r.name, 12) || '나'); if (algo) b.prepend(el('i'));
+    sm.append(b, el('span', '', algo ? '' : [ago(r.t), SG[r.signal] || 'TREND'].filter(Boolean).join(' · '))); c.append(sm, el('p', '', clean(r.body))); return c; };
   const load = async reset => { if (busy) return; busy = true; stat.textContent = '불러오는 중'; if (reset) { list.textContent = ''; last = 0; }
     try { const r = await fetch(api + (last ? '?before=' + last : '')); if (!r.ok) throw 0; const d = await r.json(), a = Array.isArray(d.posts) ? d.posts.slice(0, 60) : [];
-      a.forEach(x => list.append(row(x))); if (a.length) last = Number(a[a.length - 1].id) || 0; more.hidden = !d.more || !a.length; stat.textContent = list.children.length ? '' : '아직 남겨진 이야기가 없습니다.'; }
+      a.forEach(x => { list.append(row(x)); const rp = Array.isArray(x.replies) ? x.replies.filter(y => typeof y === 'string' && y.trim()).slice(0, 9) : [];
+        rp.forEach((y, i) => list.append(row({ name: ALGO[((Number(x.id) || 0) * 7 + i * 3) % ALGO.length], body: y.slice(0, 60) }, true))); }); if (a.length) last = Number(a[a.length - 1].id) || 0; more.hidden = !d.more || !a.length; stat.textContent = list.children.length ? '' : '아직 남겨진 이야기가 없습니다.'; }
     catch (e) { stat.textContent = '지금은 불러올 수 없습니다. 잠시 뒤에 다시 열어 주세요.'; more.hidden = true; } busy = false; };
   const open = on => { pop.classList.toggle('on', on); pop.setAttribute('aria-hidden', on ? 'false' : 'true'); document.documentElement.classList.toggle('poplock', on); if (on) load(true); };
   btn.hidden = false; btn.addEventListener('click', () => open(true)); more.addEventListener('click', () => load(false));
