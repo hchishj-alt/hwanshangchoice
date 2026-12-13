@@ -168,7 +168,7 @@ main,header,footer{position:relative;z-index:1}
 .steps li b{font:600 12px/1.9 var(--mono);letter-spacing:.12em;color:var(--mut2);transition:color .4s}
 .steps li.on{color:var(--fg)}.steps li.on b{color:var(--acc)}
 .cab{position:relative;width:min(84vw,calc(80svh * .5294),410px);aspect-ratio:360/680;border-radius:18px;overflow:hidden;background:#030104;border:1px solid var(--line);box-shadow:0 30px 120px rgba(255,98,207,.12);justify-self:center}
-.cab canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+.cab canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;display:block}
 .cab canvas:active{cursor:grabbing}
 .cab .tip{position:absolute;left:50%;bottom:23%;transform:translateX(-50%);pointer-events:none;transition:opacity .4s}
 .cab .tip span{display:block;padding:9px 13px;border-radius:999px;background:rgba(243,238,245,.95);color:#120a16;font-size:12.5px;font-weight:600;white-space:nowrap;animation:float 2.2s ease-in-out infinite}
@@ -187,6 +187,7 @@ main,header,footer{position:relative;z-index:1}
 @keyframes slc{0%{clip-path:inset(0 0 70% 0)}25%{clip-path:inset(40% 0 35% 0)}50%{clip-path:inset(75% 0 5% 0)}75%{clip-path:inset(15% 0 60% 0)}}
 .cab .gate{position:absolute;inset:0;display:grid;place-items:end center;padding-bottom:15%;background:linear-gradient(transparent 55%,rgba(3,1,4,.7));z-index:2}
 .cab.full .gate,.cab.played .gate{display:none}
+.cab.full canvas{touch-action:none}
 .cab.full{position:fixed;inset:0;z-index:9999;width:100vw;height:100dvh;aspect-ratio:auto;border-radius:0;border:0;box-shadow:none;transform:none!important;opacity:1!important;animation:v3din .45s var(--spring)}
 .cab.full canvas{left:50%;top:0;width:auto;height:100%;max-width:100vw;aspect-ratio:360/680;transform:translateX(-50%)}
 .cab.full .result{left:50%;right:auto;width:min(100vw,calc(100dvh*.5294));transform:translateX(-50%)}
@@ -1216,7 +1217,10 @@ $('#mkTabs').addEventListener('click', e => {
 
   /* 입력: 뒤로 당겼다 놓기 */
   const pos = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; };
-  cv.addEventListener('pointerdown', e => { if (phase !== 'aim') return; try { cv.setPointerCapture(e.pointerId); } catch (_) {} const p = pos(e); drag = { sx: p.x, sy: p.y, x: p.x, y: p.y }; e.preventDefault(); });
+  // 폰: 공 근처를 잡았을 때만 당기기, 그 밖은 평소처럼 화면이 스크롤됨(화면 가득 보기에서는 어디든 당기기)
+  const grab = e => cab.classList.contains('full') || Math.hypot(pos(e).x - ball.x, pos(e).y - ball.y) < 105;
+  cv.addEventListener('touchstart', e => { if (phase === 'aim' && e.touches.length === 1 && grab(e.touches[0])) e.preventDefault(); }, { passive: false });
+  cv.addEventListener('pointerdown', e => { if (phase !== 'aim') return; if (e.pointerType === 'touch' && !grab(e)) return; try { cv.setPointerCapture(e.pointerId); } catch (_) {} const p = pos(e); drag = { sx: p.x, sy: p.y, x: p.x, y: p.y }; e.preventDefault(); });
   cv.addEventListener('pointermove', e => { if (!drag) return; const p = pos(e); drag.x = p.x; drag.y = p.y; });
   const pull = () => { let dx = drag.x - drag.sx, dy = drag.y - drag.sy; const l = Math.hypot(dx, dy), m = 120; if (l > m) { dx *= m / l; dy *= m / l; } return { dx, dy, l: Math.min(l, m) }; };
   function release() {
