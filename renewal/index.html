@@ -424,9 +424,10 @@ html.v3dlock,html.v3dlock body{overflow:hidden}
 #ktitle .gha,#ktitle .ghb{position:absolute;font-weight:inherit;pointer-events:none;z-index:1}
 #ktitle .gha{left:-.06em;top:-.16em;color:rgba(255,118,223,.16);animation:ghA 7.2s ease-in-out .2s infinite alternate}
 #ktitle .ghb{right:-.1em;bottom:-.2em;color:rgba(125,150,255,.15);animation:ghB 8.1s ease-in-out .8s infinite alternate}
-@keyframes kglow{0%{text-shadow:0 0 14px rgba(255,255,255,.14)}48%{text-shadow:0 0 24px rgba(255,255,255,.28),0 0 50px rgba(255,118,223,.12)}100%{text-shadow:0 0 20px rgba(150,170,255,.3),0 0 58px rgba(255,118,223,.16)}}
-@keyframes ghA{0%{transform:scale(1.1) translate3d(-4px,5px,0);opacity:.45}100%{transform:scale(1.1) translate3d(8px,-9px,0);opacity:.9}}
-@keyframes ghB{0%{transform:scale(.95) translate3d(3px,-2px,0);opacity:.4}100%{transform:scale(.95) translate3d(-10px,10px,0);opacity:.85}}
+@media(min-width:861px){.hero .hg{opacity:.13}}
+@keyframes kglow{0%{text-shadow:0 0 .21em rgba(255,255,255,.14)}48%{text-shadow:0 0 .36em rgba(255,255,255,.28),0 0 .76em rgba(255,118,223,.12)}100%{text-shadow:0 0 .3em rgba(150,170,255,.3),0 0 .88em rgba(255,118,223,.16)}}
+@keyframes ghA{0%{transform:scale(1.1) translate3d(-.06em,.076em,0);opacity:.45}100%{transform:scale(1.1) translate3d(.12em,-.136em,0);opacity:.9}}
+@keyframes ghB{0%{transform:scale(.95) translate3d(.045em,-.03em,0);opacity:.4}100%{transform:scale(.95) translate3d(-.15em,.15em,0);opacity:.85}}
 @keyframes hspB{0%{opacity:.26;transform:scale(.94) rotate(-4deg)}45%{opacity:.6}100%{opacity:.4;transform:scale(1.09) rotate(7deg)}}
 @media(prefers-reduced-motion:reduce){#ktitle>span,#ktitle b,.hero .hsp{animation:none}}
 .hero h1 span{display:inline-block;will-change:transform}
@@ -1532,10 +1533,10 @@ $('#mkTabs').addEventListener('click', e => {
   const h = $('#ktitle'), disp = $('#liqD'), turb = $('#liqT'); if (!h || !disp || reduced) return;
   let vis = true, raf = 0;
   function liquid(amp, ms, wob) { // amp 만큼 일그러졌다가 0으로. wob 이면 0 → amp → 0
-    cancelAnimationFrame(raf); const t0 = performance.now(), u = parseFloat(getComputedStyle(h).fontSize) / 160; h.style.filter = 'url(#liq)';
+    cancelAnimationFrame(raf); const t0 = performance.now(), fs = parseFloat(getComputedStyle(h).fontSize), u = fs / 160, fq = Math.min(1, 66 / fs); h.style.filter = 'url(#liq)';   // fq: 글자가 커져도 일렁임 물결이 폰(글자 66px)과 같은 굵기로 보이게
     const step = t => {
       const k = Math.min(1, (t - t0) / ms), e = wob ? Math.sin(k * Math.PI) ** 1.5 : Math.pow(1 - k, 2.6), s = amp * u * e;
-      disp.setAttribute('scale', s.toFixed(1)); turb.setAttribute('baseFrequency', (.006 + .004 * Math.sin(t / 900)).toFixed(4) + ' ' + (.013 + .005 * Math.cos(t / 700)).toFixed(4));
+      disp.setAttribute('scale', s.toFixed(1)); turb.setAttribute('baseFrequency', ((.006 + .004 * Math.sin(t / 900)) * fq).toFixed(5) + ' ' + ((.013 + .005 * Math.cos(t / 700)) * fq).toFixed(5));
       const c = s * .07; h.style.textShadow = `${c.toFixed(1)}px 0 0 rgba(255,118,223,${(.8 * e).toFixed(2)}),${(-c).toFixed(1)}px 0 0 rgba(125,150,255,${(.85 * e).toFixed(2)}),0 0 ${(10 + s * .35).toFixed(0)}px rgba(255,255,255,${(.18 + .3 * e).toFixed(2)})`;
       if (k < 1) raf = requestAnimationFrame(step); else { h.style.filter = ''; h.style.textShadow = ''; }
     };
