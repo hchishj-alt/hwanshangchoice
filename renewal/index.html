@@ -225,7 +225,7 @@ main,header,footer{position:relative;z-index:1}
 @media(max-width:860px){.inst .parts{grid-template-columns:1fr}}
 
 /* 08 알고리즘 랩 */
-.lab .cols{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(28px,6vw,90px);align-items:center;margin-top:clamp(36px,6vh,64px)}
+.lab .cols{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(28px,6vw,90px);align-items:start;margin-top:clamp(36px,6vh,64px)}
 .phone{width:min(88vw,372px);border-radius:34px;border:1px solid rgba(255,255,255,.16);background:#0b060e;padding:16px 16px 20px;box-shadow:0 30px 120px rgba(255,98,207,.10);justify-self:center;min-height:590px;display:flex;flex-direction:column}
 .phone .ph-top{display:flex;justify-content:space-between;font:500 10px/1 var(--mono);letter-spacing:.12em;color:var(--mut2);padding:4px 6px 14px}
 .lstep{display:none;flex-direction:column;gap:14px;flex:1}
@@ -1175,14 +1175,17 @@ $('#mkTabs').addEventListener('click', e => {
     timers.forEach(clearTimeout); timers = []; feed.textContent = ''; setStat('LIVE DISTRIBUTION · 게시글이 복제·확산되는 중', true);
     post(who, orig, base, 'SOURCE / YOU · ' + S[1], 'me');
     const mine = sig, my = ++runId, gaps = [250, 540, 330, 910, 430, 690, 285, 1040, 470];
-    const run = list => { if (my !== runId) return; let t = 120; window.__labLast = list;
-      list.forEach((p, i) => { t += gaps[i % gaps.length] * .85;
-        timers.push(setTimeout(() => { const pivot = mine === 'urgency' && i === 3, echo = mine === 'urgency' && i > 3;
-          post(NAMES[(i * 3 + 5) % NAMES.length], p, Math.min(99, Math.max(42, Math.round(base + (i < 3 ? 4 : -2) + Math.sin(i * 1.7) * 8 + (mine === 'trend' ? i * 1.4 : 0)))), pivot ? 'PIVOT / NEW SIGNAL INJECTED' : echo ? 'ECHO / NETWORK REPLICATION' : 'AMPLIFIED / ' + S[1], pivot ? 'pivot' : ''); }, t)); });
+    const one = (p, i) => { if (my !== runId) return; const pivot = mine === 'urgency' && i === 3, echo = mine === 'urgency' && i > 3;
+      post(NAMES[(i * 3 + 5) % NAMES.length], p, Math.min(99, Math.max(42, Math.round(base + (i < 3 ? 4 : -2) + Math.sin(i * 1.7) * 8 + (mine === 'trend' ? i * 1.4 : 0)))), pivot ? 'PIVOT / NEW SIGNAL INJECTED' : echo ? 'ECHO / NETWORK REPLICATION' : 'AMPLIFIED / ' + S[1], pivot ? 'pivot' : ''); };
+    const run = (list, from) => { if (my !== runId) return; let t = 120; window.__labLast = list;
+      list.forEach((p, i) => { if (i < from) return; t += gaps[i % gaps.length] * .85; timers.push(setTimeout(() => one(p, i), t)); });
       timers.push(setTimeout(() => setStat('FEED SATURATED · 원래 문장은 ' + (list.length + 1) + '개 중 1개', false), t + 600)); };
-    // 저장소가 연결돼 있으면 글을 보내고 AI 답글을 4.5초까지 기다림. 안 오면 규칙으로 만든 답글
+    // 저장소가 연결돼 있으면 글을 보내고 AI 답글을 기다림(보통 5초쯤). 기다리는 동안 규칙으로 만든 첫 답 3개가 먼저 뜨고, 나머지 6개는 AI 답글(8초 안에 안 오면 규칙 답글)
     const rule = gen(orig), ask = window.__labShare && sentN < 40 ? window.__labShare(who, orig, sig) : null;
-    if (ask) Promise.race([ask, new Promise(r => setTimeout(r, 4500))]).then(a => run(a || rule), () => run(rule)); else timers.push(setTimeout(() => run(rule), 200));
+    if (ask) { [500, 1900, 3400].forEach((d, i) => timers.push(setTimeout(() => one(rule[i], i), d)));
+      const t0 = Date.now(), rest = a => setTimeout(() => run(a && a.length >= 9 ? rule.slice(0, 3).concat(a.slice(3)) : rule, 3), Math.max(0, 3900 - (Date.now() - t0)));
+      Promise.race([ask, new Promise(r => setTimeout(r, 8000))]).then(rest, () => rest(null)); }
+    else timers.push(setTimeout(() => run(rule, 0), 200));
     text.value = ''; upd();
     // 기록 저장: 올린 글은 모두 남김. 3초 간격으로 차례로 보내고, 한 번 방문에 40개까지
     if (window.GradRecord && sentN < 40) { sentN++; labQ.push({ site: 'hwansang', name: who, text: orig, signal: sig, v: 3 }); labDrain(); }
