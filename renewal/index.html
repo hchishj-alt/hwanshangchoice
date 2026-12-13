@@ -447,6 +447,8 @@ html.v3dlock,html.v3dlock body{overflow:hidden}
 /* 줄나눔: 한 글자만 떨어지지 않게 */
 h1,h2,h3,.manifesto p span{text-wrap:balance}
 p,li,figcaption,dd{text-wrap:pretty}
+/* PC: 설명 문단은 문장 단위로 줄이 바뀜(폰은 그대로) */
+@media(min-width:861px){.lead .sn{display:inline-block;max-width:100%;text-wrap:balance;vertical-align:top}}
 /* 용어 정의: 위에서 아래로 번지는 감염 경로 (스크롤에 따라 내려감) */
 .terms{padding:10vh var(--pad) 16vh}
 .terms-h{max-width:760px;margin:0 0 7vh;font-size:clamp(26px,4.2vw,46px);line-height:1.15;letter-spacing:-.05em;font-weight:750}.terms-h small{display:block;margin-bottom:14px;font:500 10.5px/1 var(--mono);letter-spacing:.22em;color:var(--mut2)}
@@ -1216,6 +1218,15 @@ $('#mkTabs').addEventListener('click', e => {
   window.__labShare = (name, body, signal) => { const now = Date.now(); if (now - lastSend < 3000) return null; lastSend = now;
     return fetch(api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ name: String(name).slice(0, 12), body: String(body).slice(0, 80), signal }) })
       .then(r => r.ok ? r.json() : null).then(d => { const a = d && Array.isArray(d.replies) ? d.replies.filter(x => typeof x === 'string' && x.trim()).slice(0, 9).map(x => clean(x.trim(), 60)) : []; return a.length >= 6 ? a : null; }).catch(() => null); };
+})();
+
+/* 줄나눔: .lead 문단을 문장마다 한 덩이(.sn)로 묶음. PC에서는 문장 중간이 아니라 문장 사이에서 줄이 바뀜 */
+(() => {
+  $$('p.lead').forEach(p => { const groups = [[]];
+    [...p.childNodes].forEach(n => { if (n.nodeType !== 3) { groups[groups.length - 1].push(n); return; }
+      n.textContent.split(/(?<=[.?!])\s+/).forEach((t, i) => { if (i) groups.push([]); if (t) groups[groups.length - 1].push(document.createTextNode(t)); }); });
+    const g = groups.filter(x => x.length); if (!g.length) return;
+    p.replaceChildren(...g.flatMap((x, i) => { const sp = el('span', 'sn'); sp.append(...x); return i ? [' ', sp] : [sp]; })); });
 })();
 
 /* ============================================================
