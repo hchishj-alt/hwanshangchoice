@@ -247,7 +247,7 @@ main,header,footer{position:relative;z-index:1}
 .card.hot small{color:var(--acc)}
 .card s{color:var(--mut2)}
 .card mark{background:none;color:var(--acc);font-weight:650}
-.feedl{display:flex;flex-direction:column;gap:8px;height:min(46vh,360px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;padding-right:2px}
+.feedl{display:flex;flex-direction:column;gap:8px;height:min(46vh,360px);overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;padding-right:2px}
 .lform{display:flex;flex-direction:column;gap:10px}.lform .btn{margin-top:2px}
 .lstat{display:flex;align-items:center;gap:8px;font:500 9.5px/1 var(--mono);letter-spacing:.1em;color:var(--mut2);margin:14px 2px 10px}
 .lstat i{width:6px;height:6px;border-radius:50%;background:var(--mut2)}.lstat.live i{background:var(--acc);box-shadow:0 0 8px var(--acc);animation:ctl 1s ease-in-out infinite}.lstat.live{color:var(--acc)}
@@ -478,7 +478,7 @@ p,li,figcaption,dd{text-wrap:pretty}
 .terms-h{max-width:760px;margin:0 0 7vh;font-size:clamp(26px,4.2vw,46px);line-height:1.15;letter-spacing:-.05em;font-weight:750}.terms-h small{display:block;margin-bottom:14px;font:500 10.5px/1 var(--mono);letter-spacing:.22em;color:var(--mut2)}
 .terms .wrap{position:relative;max-width:760px;padding-left:clamp(34px,6vw,64px)}
 .terms .rail{position:absolute;left:7px;top:0;bottom:0;width:1px;background:rgba(255,255,255,.1)}
-.terms .rail i{position:absolute;left:-.5px;top:0;width:2px;height:calc(var(--p,0)*100%);background:linear-gradient(180deg,#f3eef5 0,#f3eef5 14%,var(--pink) 46%,var(--green) 84%);box-shadow:0 0 14px rgba(255,98,207,.35)}
+.terms .rail i{position:absolute;left:-.5px;top:0;width:2px;height:calc(var(--p,0)*100%);background:linear-gradient(180deg,#f3eef5 0,#f3eef5 14%,var(--pink) 46%,#ff3b30 84%);box-shadow:0 0 14px rgba(255,98,207,.35)}
 .terms .rail i::after{content:"";position:absolute;left:50%;bottom:-3px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:var(--c,#f3eef5);box-shadow:0 0 16px 3px var(--c,#f3eef5)}
 .stg{position:relative;min-height:46vh;padding:0 0 9vh;opacity:.16;transform:translateY(18px);filter:blur(2px);transition:opacity 1.3s var(--ease),transform 1.3s var(--ease),filter 1.3s var(--ease)}
 .stg:last-child{min-height:0;padding-bottom:0}
@@ -489,7 +489,7 @@ p,li,figcaption,dd{text-wrap:pretty}
 .stg.on small{color:var(--sc)}
 .stg b{display:block;margin:12px 0 14px;font:800 clamp(44px,8vw,96px)/.95 var(--sans);letter-spacing:-.055em;transition:color 1.4s}
 .stg p{margin:0;font-size:clamp(15px,1.4vw,18px);line-height:1.75;color:var(--mut);max-width:24em}
-.stg:nth-child(2){--sc:#f3eef5}.stg:nth-child(3){--sc:var(--pink)}.stg:nth-child(4){--sc:var(--green)}
+.stg:nth-child(2){--sc:#f3eef5}.stg:nth-child(3){--sc:var(--pink)}.stg:nth-child(4){--sc:#ff3b30}
 .stg:nth-child(3).on b{color:var(--pink)}
 .stg:nth-child(4).on b{color:var(--green);text-shadow:0 0 34px rgba(93,255,154,.35)}
 .stg:nth-child(4).on{animation:infl 5s ease-in-out infinite}
@@ -990,16 +990,16 @@ cMine.addEventListener('click', () => pick(true)); cRec.addEventListener('click'
 /* ---------- BGM: 자동으로 켜지고(막히면 첫 터치에), 3초 동안 서서히, 끊김 없이 이어서 반복 ---------- */
 (() => {
   const el0 = $('#bgmAudio'), b = $('#bgm'), t = $('#bgmTxt');
-  const VOL = .55, HEAD = 1.8, LOOP = 3.5, FADE = 3, X = 1.2;   // 첫 시작 위치(앞 공백의 절반), 반복 때 돌아갈 곳(노래 시작), 첫 페이드, 이어 붙이는 길이(초)
+  const VOL = .55, HEAD = 1.8, LOOP = 3.5, FADE = 3, X = 1.2, END = 70.4;   // END: 음악이 세지기 직전(약 70.6초)까지만 쓰고 앞부분만 반복   // 첫 시작 위치(앞 공백의 절반), 반복 때 돌아갈 곳(노래 시작), 첫 페이드, 이어 붙이는 길이(초)
   let off = false, duck = false, ac = null, buf = null, master = null, next = 0, timer = 0, started = false, loading = null;
   const ui = on => { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.setAttribute('aria-label', on ? '배경 음악 끄기' : '배경 음악 켜기'); t.textContent = on ? 'BGM 끄기' : 'BGM 켜기'; };
   const level = () => { if (master) master.gain.setTargetAtTime(off || duck ? 0 : VOL, ac.currentTime, .15); else el0.volume = duck ? 0 : VOL; };
   const seg = (at, from, fin) => {                                   // 한 구간을 예약: fin초 동안 들어오고, 끝에서 X초 동안 빠짐
-    const src = ac.createBufferSource(), g = ac.createGain(), end = at + (buf.duration - from);
+    const src = ac.createBufferSource(), g = ac.createGain(), end = at + (Math.min(END, buf.duration) - from);
     src.buffer = buf; src.connect(g); g.connect(master);
     g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(1, at + fin);
     g.gain.setValueAtTime(1, end - X); g.gain.linearRampToValueAtTime(0, end);
-    src.start(at, from); next = end - X;
+    src.start(at, from, end - at + .05); next = end - X;
   };
   const tick = () => { if (ac && next - ac.currentTime < 4) seg(next, LOOP, X); };
   const load = () => loading || (loading = (async () => {
@@ -1025,7 +1025,7 @@ cMine.addEventListener('click', () => pick(true)); cRec.addEventListener('click'
       if (!started) { started = true; seg(ac.currentTime + .05, HEAD, FADE); timer = setInterval(tick, 1000); }
       level(); ui(true); EV.forEach(k => removeEventListener(k, begin, true));
     } catch (e) {                                                      // Web Audio가 안 되는 기기: 기본 재생기로
-      master = null; el0.loop = true; if (el0.paused) { try { el0.currentTime = HEAD; } catch (x) {} el0.volume = VOL; el0.play().then(() => { ui(true); EV.forEach(k => removeEventListener(k, begin, true)); }).catch(() => {}); }
+      master = null; el0.loop = true; el0.ontimeupdate = () => { if (el0.currentTime >= END) el0.currentTime = LOOP; }; if (el0.paused) { try { el0.currentTime = HEAD; } catch (x) {} el0.volume = VOL; el0.play().then(() => { ui(true); EV.forEach(k => removeEventListener(k, begin, true)); }).catch(() => {}); }
     }
   };
   const EV = ['pointerdown', 'touchend', 'keydown', 'click'];
@@ -1635,7 +1635,7 @@ $('#mkTabs').addEventListener('click', e => {
   const run = () => {
     tick = false; const vh = innerHeight;
     ps.forEach(p => { const r = p.getBoundingClientRect(); if (r.bottom < -vh || r.top > vh * 2) return; const t = ((r.top + r.height / 2) - vh / 2) / vh, a = Math.abs(t), o = Math.max(0, Math.min(1, 1.3 - a * 2.3)); p.style.opacity = o.toFixed(3); p.style.transform = `translateY(${(t * 46).toFixed(1)}px)`; p.style.filter = a > .08 ? `blur(${Math.min(10, (a - .08) * 16).toFixed(1)}px)` : 'none'; });
-    if (terms) { const r = terms.getBoundingClientRect(), p = Math.max(0, Math.min(1, (vh * .62 - r.top) / r.height)); terms.style.setProperty('--p', p.toFixed(4)); terms.style.setProperty('--c', p > .8 ? '#5dff9a' : p > .42 ? '#ff62cf' : '#f3eef5'); stgs.forEach(s => s.classList.toggle('on', p >= +s.dataset.at)); }
+    if (terms) { const r = terms.getBoundingClientRect(), p = Math.max(0, Math.min(1, (vh * .62 - r.top) / r.height)); terms.style.setProperty('--p', p.toFixed(4)); terms.style.setProperty('--c', p > .8 ? '#ff3b30' : p > .42 ? '#ff62cf' : '#f3eef5'); stgs.forEach(s => s.classList.toggle('on', p >= +s.dataset.at)); }
     if (hero) { const t = Math.min(1, scrollY / (vh * .8)); hero.style.opacity = (1 - t).toFixed(3); hero.style.transform = `scale(${(1 + t * .08).toFixed(3)})`; hero.style.filter = t > .02 ? `blur(${(t * 9).toFixed(1)}px)` : 'none'; }
   };
   addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(run); } }, { passive: true }); addEventListener('resize', run); run();
