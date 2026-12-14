@@ -58,7 +58,7 @@ export function start(box, onReady, onFail) {
       if (!crt) { crt = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType }); ccam = new THREE.CubeCamera(.1, 30, crt); ccam.position.set(-.7, 1.05, .9); }
       for (const o of gloss) o.visible = false; ccam.update(renderer, scene); for (const o of gloss) o.visible = true;
       const old = env; env = pm.fromCubemap(crt.texture); if (old) old.dispose();
-      for (const o of gloss) { const m = o.material; m.envMap = env.texture; if (m.name === '안쪽_거울면') { m.envMapIntensity = .1; m.roughness = .8; m.metalness = .1; m.color.setScalar(.3); } else m.envMapIntensity = 3.2; m.needsUpdate = true; }
+      for (const o of gloss) { const m = o.material; m.envMap = env.texture; if (m.name === '안쪽_거울면') { m.envMapIntensity = .25; m.roughness = .55; m.metalness = .1; m.color.setRGB(.012, .012, .014); } else m.envMapIntensity = 3.2; m.needsUpdate = true; }
     } catch (e) { for (const o of gloss) o.visible = true; }
   }
   function leak(k, on) { if (!(k in lit)) return; lit[k] = on; for (const l of leaks[k]) l.intensity = on ? l.userData.i : 0; for (const m of pools[k]) m.visible = on; for (const m of lmats[k]) m.emissiveIntensity = on ? m.userData.ei : 0; bake(); }
