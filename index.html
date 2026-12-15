@@ -996,7 +996,7 @@ cMine.addEventListener('click', () => pick(true)); cRec.addEventListener('click'
 /* ---------- BGM: 자동으로 켜지고(막히면 첫 터치에), 3초 동안 서서히, 끊김 없이 이어서 반복 ---------- */
 (() => {
   const el0 = $('#bgmAudio'), b = $('#bgm'), t = $('#bgmTxt');
-  const VOL = .55, HEAD = 1.8, LOOP = 3.5, FADE = 3, X = 1.2, END = 70.4;   // END: 음악이 세지기 직전(약 70.6초)까지만 쓰고 앞부분만 반복   // 첫 시작 위치(앞 공백의 절반), 반복 때 돌아갈 곳(노래 시작), 첫 페이드, 이어 붙이는 길이(초)
+  const VOL = .55, HEAD = 3.4, LOOP = 3.5, FADE = 1.2, X = 1.2, END = 70.4;   // END: 음악이 세지기 직전(약 70.6초)까지만 쓰고 앞부분만 반복   // 첫 시작 위치(앞 공백의 절반), 반복 때 돌아갈 곳(노래 시작), 첫 페이드, 이어 붙이는 길이(초)
   let off = false, duck = false, ac = null, buf = null, master = null, next = 0, timer = 0, started = false, loading = null;
   const ui = on => { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.setAttribute('aria-label', on ? '배경 음악 끄기' : '배경 음악 켜기'); t.textContent = on ? 'BGM 끄기' : 'BGM 켜기'; };
   const level = () => { if (master) master.gain.setTargetAtTime(off || duck ? 0 : VOL, ac.currentTime, .15); else el0.volume = duck ? 0 : VOL; };
